@@ -52,6 +52,11 @@
       "description": "@polar-sh/better-auth peers on a specific @polar-sh/sdk major and imports its internal paths, so bumping either one alone breaks at runtime",
       "groupName": "polar",
       "matchPackageNames": ["@polar-sh/**"]
+    },
+    {
+      "description": "@unovis/vue imports @unovis/ts components of its own release, so bumping one alone breaks the build",
+      "groupName": "unovis",
+      "matchPackageNames": ["@unovis/**"]
     }
   ]
 }
