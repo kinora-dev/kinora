@@ -37,14 +37,11 @@ const GROUPS: { key: TestChange | 'slower', label: string, tone: string }[] = [
 type Row = TestDelta & { note?: string }
 
 const groups = computed(() => {
-  const tests: Row[] = cmp.value?.tests ?? []
-  const byKey = new Map(tests.map(t => [t.testKey, t]))
   // Against the test's usual time, not the base run's alone: one run's time is too noisy to tell.
-  const slower = (cmp.value?.slower ?? []).flatMap((s): Row[] => {
-    const t = byKey.get(s.testKey)
-    return t ? [{ ...t, note: `${formatDuration(s.duration)}, usually ${formatDuration(s.usual)}` }] : []
-  })
-  return GROUPS.map(g => ({ ...g, tests: g.key === 'slower' ? slower : tests.filter(t => t.change === g.key) }))
+  const notes = new Map((cmp.value?.slower ?? []).map(s => [s.testKey, `${formatDuration(s.duration)}, usually ${formatDuration(s.usual)}`]))
+  const tests: Row[] = (cmp.value?.tests ?? []).map(t => notes.has(t.testKey) ? { ...t, note: notes.get(t.testKey) } : t)
+  // A slower test that changed status shows in that status' group, with its note.
+  return GROUPS.map(g => ({ ...g, tests: tests.filter(t => g.key === 'slower' ? t.change === 'unchanged' && t.note : t.change === g.key) }))
     .filter(g => g.tests.length)
 })
 
