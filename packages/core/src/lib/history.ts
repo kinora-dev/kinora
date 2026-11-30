@@ -40,6 +40,22 @@ export function durationStats(points: Pick<TestPoint, 'status' | 'duration'>[], 
   return { samples: sorted.length, median: Math.round(percentile(sorted, 0.5)), p90: Math.round(percentile(sorted, 0.9)) }
 }
 
+// CI time a test's failed attempts took over its last `window` runs (ms): a failed result's whole
+// time, and a flaky one's time beyond its usual pass, i.e. its retries. Without a pass to compare
+// with, a flaky result's attempts are taken as equally long.
+export function lostTime(points: Pick<TestPoint, 'status' | 'duration' | 'retries'>[], window = HEALTH_WINDOW): number {
+  const recent = points.slice(-window)
+  const usual = durationStats(recent, window)?.median
+  let lost = 0
+  for (const p of recent) {
+    if (p.status === 'unexpected')
+      lost += p.duration
+    else if (p.status === 'flaky')
+      lost += usual === undefined ? Math.round(p.duration * p.retries / (p.retries + 1)) : Math.max(0, p.duration - usual)
+  }
+  return lost
+}
+
 // The newest runs a test's current speed is read from, compared with the runs before them.
 export const RECENT_DURATION_RUNS = 5
 

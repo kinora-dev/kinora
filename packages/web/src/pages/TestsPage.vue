@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { TestHealth, TestHistory, WindowStats } from '@kinora/core'
-import { diagnose, formatPct, HEALTH_WINDOW, RECENT_WINDOW, windowStats } from '@kinora/core'
+import { diagnose, formatDuration, formatPct, HEALTH_WINDOW, lostTime, RECENT_WINDOW, windowStats } from '@kinora/core'
 import { Badge } from '@kinora/ui/badge'
 import { Button } from '@kinora/ui/button'
 import { Separator } from '@kinora/ui/separator'
@@ -86,12 +86,18 @@ function health(h: TestHistory): TestHealth {
 const isNewFailure = (h: TestHistory): boolean => h.newlyBroken && h.lastStatus === 'unexpected'
 
 const flakyCount = computed(() => histories.value.filter(h => health(h).kind === 'flaky').length)
+// CI time a flaky test's failed attempts took over the window: what it costs to leave it flaky.
+const lostByKey = computed(() => new Map(histories.value.map(h => [h.testKey, health(h).kind === 'flaky' ? lostTime(h.points) : 0])))
+function lost(h: TestHistory): number {
+  return lostByKey.value.get(h.testKey) ?? 0
+}
+const flakyLost = computed(() => [...lostByKey.value.values()].reduce((sum, ms) => sum + ms, 0))
 const brokenCount = computed(() => histories.value.filter(h => health(h).kind === 'broken').length)
 const newlyFlakyCount = computed(() => histories.value.filter(h => h.newlyFlaky).length)
 const newlyBrokenCount = computed(() => histories.value.filter(h => isNewFailure(h)).length)
 
-// Fresh breaks first (same gating as the badge), then broken before flaky, then by recent
-// instability over the window.
+// Fresh breaks first (same gating as the badge), then broken before flaky, then flaky tests by
+// the CI time they lose, the others by recent instability over the window.
 function rank(h: TestHistory): number {
   if (isNewFailure(h))
     return 4
@@ -113,7 +119,7 @@ const rows = computed(() => {
       const r = rank(b) - rank(a)
       if (r)
         return r
-      return (stats(b).failRate * 2 + stats(b).flakyRate) - (stats(a).failRate * 2 + stats(a).flakyRate)
+      return lost(b) - lost(a) || (stats(b).failRate * 2 + stats(b).flakyRate) - (stats(a).failRate * 2 + stats(a).flakyRate)
     })
 })
 
@@ -181,7 +187,7 @@ const EMPTY = {
               Tests
             </h1>
             <p class="mt-1 text-sm text-muted-foreground">
-              Per-test health over the last {{ WINDOW }} runs of {{ project?.name }}. Hover a Flaky or Broken badge to see why. 'New' = started failing or flaking in the last {{ RECENT_WINDOW }}.
+              Per-test health over the last {{ WINDOW }} runs of {{ project?.name }}. Hover a Flaky or Broken badge to see why. 'New' = started failing or flaking in the last {{ RECENT_WINDOW }}. 'Lost' = the CI time a flaky test's failed attempts took.
             </p>
           </div>
           <CopyLinkButton class="shrink-0" />
@@ -191,6 +197,10 @@ const EMPTY = {
           <StatBlock label="Tests tracked" :value="histories.length" />
           <Separator orientation="vertical" class="h-10" />
           <StatBlock label="Flaky" :value="flakyCount" :tone="flakyCount ? 'flaky' : 'pass'" />
+          <template v-if="flakyLost">
+            <Separator orientation="vertical" class="h-10" />
+            <StatBlock label="Lost to flakiness" :value="formatDuration(flakyLost)" tone="flaky" data-testid="flaky-lost" />
+          </template>
           <Separator orientation="vertical" class="h-10" />
           <StatBlock label="Broken" :value="brokenCount" :tone="brokenCount ? 'fail' : 'pass'" />
           <Separator orientation="vertical" class="h-10" />
@@ -302,6 +312,14 @@ const EMPTY = {
               </div>
               <div class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                 fail
+              </div>
+            </div>
+            <div class="w-16 text-right">
+              <div class="font-mono text-sm tabular-nums" :class="lost(h) ? 'text-flaky' : 'text-muted-foreground'">
+                {{ lost(h) ? formatDuration(lost(h)) : '-' }}
+              </div>
+              <div class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                lost
               </div>
             </div>
             <ChevronRight class="size-4 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5" />

@@ -2,7 +2,7 @@ import type { NormTest, RunReport } from '../contracts/kinora'
 import { describe, expect, it } from 'vitest'
 import { SCHEMA_VERSION } from '../contracts/kinora'
 import { diagnose } from './health'
-import { applyTotals, buildTestHistories, byInstability, byRecency, countStatuses, durationStats, isSlower, isUnstable, slowerThanUsual, trimPoints, windowStats } from './history'
+import { applyTotals, buildTestHistories, byInstability, byRecency, countStatuses, durationStats, isSlower, isUnstable, lostTime, slowerThanUsual, trimPoints, windowStats } from './history'
 
 function makeTest(over: Partial<NormTest> & { testKey: string, status: NormTest['status'] }): NormTest {
   return {
@@ -212,6 +212,28 @@ describe('isSlower', () => {
     expect(isSlower(2000, null)).toBe(false)
     expect(isSlower(undefined, 1000)).toBe(false)
     expect(isSlower(1000, 2000)).toBe(false)
+  })
+})
+
+describe('lostTime', () => {
+  const point = (status: NormTest['status'], duration: number, retries = 0) => ({ status, duration, retries })
+
+  it('counts a failed result whole, and a flaky one beyond its usual pass', () => {
+    // Usual pass 2s: the flaky result's 32s include a 30s timeout before its passing retry.
+    const points = [point('expected', 2000), point('flaky', 32_000, 1), point('expected', 2000), point('unexpected', 45_000, 2), point('skipped', 0)]
+    expect(lostTime(points)).toBe(30_000 + 45_000)
+  })
+
+  it('splits a flaky result evenly between its attempts without a pass to compare with', () => {
+    expect(lostTime([point('flaky', 9000, 2)])).toBe(6000)
+  })
+
+  it('never counts a flaky result faster than the usual pass as a gain', () => {
+    expect(lostTime([point('expected', 5000), point('flaky', 3000, 1)])).toBe(0)
+  })
+
+  it('only reads the last `window` points', () => {
+    expect(lostTime([point('unexpected', 60_000), point('expected', 100)], 1)).toBe(0)
   })
 })
 

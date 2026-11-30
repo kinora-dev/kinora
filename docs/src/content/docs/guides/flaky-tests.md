@@ -37,6 +37,15 @@ A test is broken when its latest run failed and it is not flaky, or when it fail
 runs (even if it flaked before, it no longer passes). The page of the test links to the first
 failing run of that streak and names its commit, where the breakage started.
 
+## What a flaky test costs
+
+Each flaky test shows the CI time it **lost** over its last 20 runs: the time its failed attempts
+took. For a result that passed on a retry, that is its time beyond the test's usual pass (the
+median of its runs that passed at once), so a flake that waits out a 30s timeout before its retry
+passes costs 30s. A result that failed outright counts whole. The Tests page adds them up as
+**Lost to flakiness** and lists the flaky tests that lose the most first, so the expensive ones get
+fixed first.
+
 ## New failures and new flakiness
 
 On top of that, the Tests page marks a test **New failure** or **New flakiness** when it started
