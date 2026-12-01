@@ -1776,7 +1776,7 @@ packages:
 
   '@kinora/server@file:packages/server':
     resolution: {directory: packages/server, type: directory}
-    engines: {node: '>=26.13.1'}
+    engines: {node: '>=26.14.0'}
 
   '@lezer/common@1.5.5':
     resolution: {integrity: sha512-Pw7PVCndruF1pb3ebCxpSVpkMHSDjwRCLcTRw+RizUKco5QbWylwq2g4lnG/RYN7yTTQDXE9F77MwtkAyphrjg==}
