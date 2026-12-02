@@ -1,4 +1,4 @@
-import { and, count, eq, sql, sum } from 'drizzle-orm'
+import { and, eq, sql, sum } from 'drizzle-orm'
 import { db } from '../db'
 import { artifact, project, testQuarantine, usagePeriod } from '../db/schemas/index'
 
@@ -58,11 +58,12 @@ export async function storageBytes(organizationId: string): Promise<number> {
   return Number(row?.total ?? 0) + Number(pinned?.total ?? 0)
 }
 
-export async function projectCount(organizationId: string): Promise<number> {
-  const [row] = await db
-    .select({ total: count() })
+export async function projectSlugs(organizationId: string): Promise<string[]> {
+  const rows = await db
+    .select({ slug: project.slug })
     .from(project)
     .where(eq(project.organizationId, organizationId))
+    .orderBy(project.createdAt)
 
-  return row?.total ?? 0
+  return rows.map(r => r.slug)
 }

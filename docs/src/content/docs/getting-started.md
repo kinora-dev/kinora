@@ -7,10 +7,12 @@ This walks you from zero to your first run in the dashboard. It uses the hosted 
 your own server, see [Self-hosting](/self-hosting/) first, then come back at step 3 and point the
 reporter at your own URL.
 
-## 1. Create an account and a project
+## 1. Create an account
 
-Sign up at [app.kinora.dev](https://app.kinora.dev), then create a project. A project is one
-test suite you track over time (usually one repo). Note its **slug** (e.g. `web-app`).
+Sign up at [app.kinora.dev](https://app.kinora.dev). There is no project to create by hand: a
+project is one test suite you track over time (usually one repo), and it is created by its first
+upload under the **slug** you set in the reporter config (e.g. `web-app`). Keep that slug stable,
+since it is the project's identity.
 
 ## 2. Get an API token
 
@@ -19,12 +21,19 @@ secrets, never in the committed config.
 
 ## 3. Add the reporter
 
-The reporter auto-uploads at the end of every `playwright test` run. One line in your config:
+The reporter auto-uploads at the end of every `playwright test` run. Install it:
+
+```bash
+npm i -D @kinora/reporter
+```
+
+Then add it to your config, next to the reporters you already use (a `reporter` array replaces
+Playwright's default terminal output, so keep `list` or your current one):
 
 ```ts
 // playwright.config.ts
 export default defineConfig({
-  reporter: [['@kinora/reporter', { project: { slug: 'web-app' } }]],
+  reporter: [['list'], ['@kinora/reporter', { project: { slug: 'web-app' } }]],
   // enable tracing so "View trace" works on failures
   use: { trace: 'on-first-retry' },
 })

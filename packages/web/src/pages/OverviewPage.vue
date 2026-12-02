@@ -10,8 +10,9 @@ import { Separator } from '@kinora/ui/separator'
 import { Skeleton } from '@kinora/ui/skeleton'
 import { StatBlock } from '@kinora/ui/stat-block'
 import { Loader2 } from '@lucide/vue'
+import { useDocumentVisibility, useIntervalFn } from '@vueuse/core'
 import { useRouteQuery } from '@vueuse/router'
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import ErrorState from '@/components/app/ErrorState.vue'
 import StatStripSkeleton from '@/components/app/StatStripSkeleton.vue'
 import FilterCombobox from '@/components/FilterCombobox.vue'
@@ -41,6 +42,23 @@ function clearFilters() {
 }
 
 const displayProjects = computed(() => projects.value.filter(p => p.runCount > 0))
+
+// The empty state says it is awaiting the first run, so the run must show up without a reload.
+const AWAIT_POLL_MS = 5000
+const visibility = useDocumentVisibility()
+const awaitingFirstRun = computed(() => !loading.value && !error.value && !projects.value.length && visibility.value === 'visible')
+const { pause, resume } = useIntervalFn(() => {
+  if (!isLoading.value)
+    void retry()
+}, AWAIT_POLL_MS, { immediate: false })
+watch(awaitingFirstRun, (on, was) => {
+  if (!on)
+    return pause()
+  // Back on the tab after starting a CI run elsewhere: check right away.
+  if (was === false)
+    void retry()
+  resume()
+}, { immediate: true })
 
 const stats = computed(() => {
   const latest = displayProjects.value.map(latestRun).filter(r => r != null)

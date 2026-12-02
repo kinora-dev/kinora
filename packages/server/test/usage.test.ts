@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { purgeScope } from '../src/billing/retention'
-import { currentPeriodResults, projectCount, recordResults, storageBytes } from '../src/billing/usage'
+import { currentPeriodResults, projectSlugs, recordResults, storageBytes } from '../src/billing/usage'
 import { db } from '../src/db'
 import { artifact, project, run, test as testRow } from '../src/db/schemas/index'
 import { createUser, ownedOrgId, resetDb } from './helpers'
@@ -91,21 +91,21 @@ describe('currentPeriodResults', () => {
   })
 })
 
-describe('projectCount', () => {
-  it('counts the org projects', async () => {
+describe('projectSlugs', () => {
+  it('lists the org projects', async () => {
     const user = await createUser()
     const org = await ownedOrgId(user.id)
-    expect(await projectCount(org)).toBe(0)
+    expect(await projectSlugs(org)).toEqual([])
     await seedTests(user.id, 1)
     await seedTests(user.id, 1)
-    expect(await projectCount(org)).toBe(2)
+    expect(await projectSlugs(org)).toHaveLength(2)
   })
 
-  it('scopes the count to the org', async () => {
+  it('scopes the list to the org', async () => {
     const a = await createUser('a@test.dev')
     const b = await createUser('b@test.dev')
     await seedTests(a.id, 1)
-    expect(await projectCount(await ownedOrgId(b.id))).toBe(0)
+    expect(await projectSlugs(await ownedOrgId(b.id))).toEqual([])
   })
 })
 

@@ -241,12 +241,18 @@ export interface IngestCap {
 
 // Plan caps enforced at ingest. Pure: caller supplies the current counts. Returns the 402
 // payload to reject with, or null to allow.
-export function ingestCapError(e: Entitlements, usedResults: number, isNewProject: boolean, projectCount: number): IngestCap | null {
+export function ingestCapError(e: Entitlements, usedResults: number, isNewProject: boolean, existingSlugs: string[]): IngestCap | null {
   if (e.tier === 'free' && usedResults >= e.includedResults)
     return { error: 'Free plan monthly test-result limit reached. Upgrade to keep ingesting.', limit: e.includedResults }
 
-  if (isNewProject && Number.isFinite(e.maxProjects) && projectCount >= e.maxProjects)
-    return { error: 'Plan project limit reached. Upgrade to add more projects.', limit: e.maxProjects }
+  if (isNewProject && Number.isFinite(e.maxProjects) && existingSlugs.length >= e.maxProjects) {
+    // Usually a changed or mistyped slug, not a real second project: name the one to reuse.
+    const slugs = existingSlugs.map(s => `"${s}"`).join(', ')
+    return {
+      error: `Plan project limit reached (${e.maxProjects}): this workspace already has ${slugs}. Use that project slug in your reporter config, delete the project in its settings, or upgrade to add more projects.`,
+      limit: e.maxProjects,
+    }
+  }
 
   return null
 }

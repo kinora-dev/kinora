@@ -2,7 +2,7 @@
 import { Button } from '@kinora/ui/button'
 import { Input } from '@kinora/ui/input'
 import { Check, Copy, Plus } from '@lucide/vue'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import CopyButton from '@/components/app/CopyButton.vue'
 import { useApiTokens } from '@/composables/useApiTokens'
@@ -26,15 +26,22 @@ const aiPrompt = [
   'I have created a kinora API token and will add it as KINORA_TOKEN to my CI secrets (and a local .env if I run the suite locally). Do not hardcode it.',
 ].join('\n\n')
 
+const installSnippet = 'npm i -D @kinora/reporter'
+
+// 'list' keeps Playwright's terminal output: a reporters array replaces the default one.
 const configSnippet = `export default defineConfig({
-  reporter: [['@kinora/reporter', { project: { slug: 'web-app' } }]],
+  reporter: [['list'], ['@kinora/reporter', { project: { slug: 'web-app' } }]],
   // enable tracing so View trace works
   use: { trace: 'on-first-retry' },
 })`
 
-const runSnippet = isSelfHost
-  ? `KINORA_URL=${env.serverUrl} KINORA_TOKEN=<token> npx playwright test`
-  : 'KINORA_TOKEN=<token> npx playwright test'
+// The token just generated, so the copied command works as is (a literal <token> gets a 401).
+const runSnippet = computed(() => {
+  const token = createdKey.value || '<token>'
+  return isSelfHost
+    ? `KINORA_URL=${env.serverUrl} KINORA_TOKEN=${token} npx playwright test`
+    : `KINORA_TOKEN=${token} npx playwright test`
+})
 </script>
 
 <template>
@@ -152,6 +159,26 @@ const runSnippet = isSelfHost
           </span>
           <div class="min-w-0 flex-1 pt-1">
             <p class="text-sm">
+              Install the reporter in your Playwright project.
+            </p>
+            <div class="mt-2 overflow-hidden rounded-md border border-border bg-background/60">
+              <div class="border-b border-border/80 px-3 py-1.5 font-mono text-[10px] text-muted-foreground">
+                Terminal
+              </div>
+              <div class="relative">
+                <pre class="overflow-x-auto py-2.5 pr-10 pl-3 font-mono text-xs leading-relaxed text-muted-foreground">{{ installSnippet }}</pre>
+                <CopyButton :text="installSnippet" data-umami-event="onboarding-copy" data-umami-event-path="install" class="absolute top-1.5 right-1.5" />
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li v-if="mode === 'manual'" class="flex gap-4">
+          <span class="flex size-7 shrink-0 items-center justify-center rounded-md border border-signal/30 bg-signal/10 font-mono text-xs font-medium text-signal">
+            03
+          </span>
+          <div class="min-w-0 flex-1 pt-1">
+            <p class="text-sm">
               Add the kinora reporter to your Playwright config.
             </p>
             <p class="mt-1 text-xs text-muted-foreground">
@@ -177,15 +204,18 @@ const runSnippet = isSelfHost
 
         <li v-if="mode === 'manual'" class="flex gap-4">
           <span class="flex size-7 shrink-0 items-center justify-center rounded-md border border-signal/30 bg-signal/10 font-mono text-xs font-medium text-signal">
-            03
+            04
           </span>
           <div class="min-w-0 flex-1 pt-1">
             <p class="text-sm">
-              Run your suite pointed at this server (paste the token above into <code class="rounded bg-background/60 px-1 py-0.5 font-mono text-xs">KINORA_TOKEN</code>).
+              Run your suite with the token in <code class="rounded bg-background/60 px-1 py-0.5 font-mono text-xs">KINORA_TOKEN</code>. This page updates when the run lands.
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground">
+              In CI, store the token as a <code class="font-mono">KINORA_TOKEN</code> secret instead of writing it in the command.
             </p>
             <div class="mt-2 overflow-hidden rounded-md border border-border bg-background/60">
               <div class="border-b border-border/80 px-3 py-1.5 font-mono text-[10px] text-muted-foreground">
-                CI
+                Terminal
               </div>
               <div class="relative">
                 <pre class="overflow-x-auto py-2.5 pr-10 pl-3 font-mono text-xs leading-relaxed text-muted-foreground">{{ runSnippet }}</pre>

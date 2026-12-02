@@ -11,7 +11,7 @@ import { notifyRun } from '../alerts/notify'
 import { getEntitlements, ingestCapError, quotaCrossing, quotaWarningText, storageCapError, usageEmailEnabled } from '../billing/entitlements'
 import { meterRun, meterShard } from '../billing/metering'
 import { polarClient } from '../billing/polar'
-import { currentPeriodResults, isHistory, projectCount, recordResults, storageBytes } from '../billing/usage'
+import { currentPeriodResults, isHistory, projectSlugs, recordResults, storageBytes } from '../billing/usage'
 import { db } from '../db'
 import { artifact, member, organization, project, run, test, user } from '../db/schemas/index'
 import { auth } from '../lib/auth'
@@ -93,7 +93,7 @@ publicApi.post('/runs', ingestJsonLimit, zValidator('json', ingestRunSchema), as
 
   // Result cap is read only for free (the only metered tier); project count only when capped + new.
   const usedResults = entitlements.tier === 'free' ? await currentPeriodResults(orgId) : 0
-  const projects = isNewProject && Number.isFinite(entitlements.maxProjects) ? await projectCount(orgId) : 0
+  const projects = isNewProject && Number.isFinite(entitlements.maxProjects) ? await projectSlugs(orgId) : []
   const refill = !!existing && isGrouped(input.run) && await refillsLandedSlot(existing.id, input.run)
   const cap = refill || replayed ? null : ingestCapError(entitlements, usedResults, isNewProject, projects)
   if (cap)
