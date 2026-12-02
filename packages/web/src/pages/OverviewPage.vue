@@ -18,6 +18,7 @@ import StatStripSkeleton from '@/components/app/StatStripSkeleton.vue'
 import FilterCombobox from '@/components/FilterCombobox.vue'
 import FailureInbox from '@/components/project/FailureInbox.vue'
 import OverviewEmpty from '@/components/project/OverviewEmpty.vue'
+import OverviewNoRecentRuns from '@/components/project/OverviewNoRecentRuns.vue'
 import ProjectCard from '@/components/project/ProjectCard.vue'
 import { useOverview } from '@/composables/queries'
 
@@ -43,10 +44,10 @@ function clearFilters() {
 
 const displayProjects = computed(() => projects.value.filter(p => p.runCount > 0))
 
-// The empty state says it is awaiting the first run, so the run must show up without a reload.
+// The empty states say they are awaiting a run, so it must show up without a reload.
 const AWAIT_POLL_MS = 5000
 const visibility = useDocumentVisibility()
-const awaitingFirstRun = computed(() => !loading.value && !error.value && !projects.value.length && visibility.value === 'visible')
+const awaitingFirstRun = computed(() => !loading.value && !error.value && !displayProjects.value.length && !hasFilters.value && visibility.value === 'visible')
 const { pause, resume } = useIntervalFn(() => {
   if (!isLoading.value)
     void retry()
@@ -159,6 +160,9 @@ const stats = computed(() => {
 
     <!-- Brand-new account: no projects reporting at all -->
     <OverviewEmpty v-else-if="!projects.length" />
+
+    <!-- Projects exist but retention deleted all their runs -->
+    <OverviewNoRecentRuns v-else-if="!displayProjects.length && !hasFilters" :project-names="projects.map(p => p.name)" />
 
     <!-- Projects exist but the active filters hide them all -->
     <div
