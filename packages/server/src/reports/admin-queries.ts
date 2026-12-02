@@ -133,11 +133,11 @@ export async function activationFunnel(days = 90): Promise<FunnelRow[]> {
   const since7 = new Date(Date.now() - 7 * DAY)
   const { userIds } = await internalIds()
 
-  const hasRun = (after?: Date) => sql`exists (
+  const ranSince = (after: Date) => sql`exists (
     select 1 from orgs o
     inner join ${project} on ${project.organizationId} = o.org_id
     inner join ${run} on ${run.projectId} = ${project.id}
-    where o.user_id = c.id ${after ? sql`and ${run.startedAt} >= ${after}` : sql``}
+    where o.user_id = c.id and ${run.startedAt} >= ${after}
   )`
 
   // Raw execute: a select() list strips table qualifiers, which breaks correlated subqueries.
@@ -162,8 +162,12 @@ export async function activationFunnel(days = 90): Promise<FunnelRow[]> {
         select 1 from orgs o inner join ${apikey} on ${apikey.referenceId} = o.org_id
         where o.user_id = c.id
       ))::int as "tokenCreated",
-      count(*) filter (where ${hasRun()})::int as "firstRun",
-      count(*) filter (where ${hasRun(since7)})::int as "active7d"
+      -- Usage counters, not runs: retention purges free runs after 7 days.
+      count(*) filter (where exists (
+        select 1 from orgs o inner join ${usagePeriod} on ${usagePeriod.organizationId} = o.org_id
+        where o.user_id = c.id and ${usagePeriod.results} > 0
+      ))::int as "firstRun",
+      count(*) filter (where ${ranSince(since7)})::int as "active7d"
     from cohort c
     group by c.method
     order by "signedUp" desc

@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
 import { recordResults } from '../src/billing/usage'
 import { db } from '../src/db'
-import { artifact, organization, subscription, user } from '../src/db/schemas/index'
+import { artifact, organization, run, subscription, user } from '../src/db/schemas/index'
 import { activationFunnel, adminOverview, listAccounts, runsPerDay, signupsPerWeek } from '../src/reports/admin-queries'
 import { caller, createApiKey, createUser, ingest, ownedOrgId, runPayload } from './helpers'
 
@@ -135,6 +135,16 @@ describe('admin analytics queries', () => {
 
     expect(await activationFunnel()).toEqual([
       { method: 'credential', signedUp: 3, tokenCreated: 2, firstRun: 1, active7d: 1 },
+    ])
+  })
+
+  it('activationFunnel keeps a first run whose runs retention already purged', async () => {
+    const u = await createUser('purged@test.dev')
+    await ingest(await createApiKey(u.id), runPayload('web-app'))
+    await db.delete(run)
+
+    expect(await activationFunnel()).toEqual([
+      { method: 'credential', signedUp: 1, tokenCreated: 1, firstRun: 1, active7d: 0 },
     ])
   })
 
