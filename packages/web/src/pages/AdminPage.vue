@@ -8,12 +8,32 @@ import { StatBlock } from '@kinora/ui/stat-block'
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from '@kinora/ui/table'
 import { formatTimeAgo } from '@vueuse/core'
 import { computed, ref } from 'vue'
-import { useAdminAccounts, useAdminOverview, useAdminTimeseries } from '@/composables/queries'
+import { useAdminAccounts, useAdminFunnel, useAdminOverview, useAdminTimeseries } from '@/composables/queries'
 import { formatBytes, money } from '@/lib/format'
 
 const { state: overview, isLoading: overviewLoading, error: overviewError } = useAdminOverview()
 const { state: series, error: seriesError } = useAdminTimeseries()
 const { state: accounts, isLoading: accountsLoading, error: accountsError } = useAdminAccounts()
+const { state: funnel, isLoading: funnelLoading, error: funnelError } = useAdminFunnel()
+
+type FunnelRow = (typeof funnel.value)[number]
+const funnelSteps = [
+  { key: 'tokenCreated', label: 'Token created' },
+  { key: 'firstRun', label: 'First run' },
+  { key: 'active7d', label: 'Active (7d)' },
+] as const
+const methodLabels: Record<string, string> = { credential: 'Email', github: 'GitHub', google: 'Google' }
+const funnelRows = computed<(FunnelRow & { label: string })[]>(() => {
+  const rows = funnel.value.map(r => ({ ...r, label: methodLabels[r.method] ?? r.method }))
+  if (rows.length < 2)
+    return rows
+  const sum = (k: keyof Omit<FunnelRow, 'method'>) => rows.reduce((s, r) => s + r[k], 0)
+  return [...rows, { method: 'all', label: 'All', signedUp: sum('signedUp'), tokenCreated: sum('tokenCreated'), firstRun: sum('firstRun'), active7d: sum('active7d') }]
+})
+
+function pct(n: number, of: number): string {
+  return of ? `${Math.round((n / of) * 100)}%` : '-'
+}
 
 const signups = computed(() => series.value.signups)
 const runs = computed(() => series.value.runs)
@@ -180,6 +200,55 @@ function usageTone(a: Account): string {
       <StatBlock label="Overage so far" :value="money(overageCents, CURRENCY)" sub="current billing periods" />
       <Separator orientation="vertical" class="h-10" />
       <StatBlock :label="`At ${NEAR_PCT}%+ of included`" :value="fmt(nearLimit)" :tone="nearLimit ? 'flaky' : 'default'" />
+    </div>
+
+    <!-- Activation funnel -->
+    <div class="flex flex-col gap-3">
+      <div>
+        <h2 class="text-lg font-semibold tracking-tight">
+          Activation
+        </h2>
+        <p class="text-sm text-muted-foreground">
+          Signups of the last 90 days, by signup method, and how far they got.
+        </p>
+      </div>
+      <div
+        v-if="funnelError"
+        class="rounded-lg border border-fail/30 bg-fail/5 px-5 py-4 font-mono text-sm text-fail"
+      >
+        Failed to load the funnel: {{ String(funnelError) }}
+      </div>
+      <Skeleton v-else-if="funnelLoading" class="h-32 rounded-lg" />
+      <Table v-else>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Method</TableHead>
+            <TableHead class="text-right">
+              Signed up
+            </TableHead>
+            <TableHead v-for="step in funnelSteps" :key="step.key" class="text-right">
+              {{ step.label }}
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableEmpty v-if="!funnelRows.length" :colspan="funnelSteps.length + 2">
+            No signups in the last 90 days.
+          </TableEmpty>
+          <TableRow v-for="r in funnelRows" :key="r.method" :class="r.method === 'all' ? 'font-medium' : ''">
+            <TableCell>{{ r.label }}</TableCell>
+            <TableCell class="text-right tabular-nums">
+              {{ fmt(r.signedUp) }}
+            </TableCell>
+            <TableCell v-for="step in funnelSteps" :key="step.key" class="text-right tabular-nums">
+              <div>{{ fmt(r[step.key]) }}</div>
+              <div class="text-xs text-muted-foreground">
+                {{ pct(r[step.key], r.signedUp) }}
+              </div>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
     </div>
 
     <!-- Charts -->

@@ -1,4 +1,4 @@
-import { adminOverview, listAccounts, runsPerDay, signupsPerWeek } from '../reports/admin-queries'
+import { activationFunnel, adminOverview, listAccounts, runsPerDay, signupsPerWeek } from '../reports/admin-queries'
 import { platformAdminProcedure, router } from '../trpc/index'
 
 export const adminRouter = router({
@@ -8,4 +8,5 @@ export const adminRouter = router({
     runs: await runsPerDay(),
   })),
   accounts: platformAdminProcedure.query(() => listAccounts()),
+  funnel: platformAdminProcedure.query(() => activationFunnel()),
 })

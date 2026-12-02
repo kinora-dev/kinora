@@ -50,7 +50,7 @@ const onSubmit = handleSubmit(async (values) => {
     serverError.value = 'Sign up failed'
     return
   }
-  track('signup')
+  track('signup', { method: 'email' })
   router.push(destination())
 })
 

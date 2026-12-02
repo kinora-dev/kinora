@@ -4,7 +4,7 @@ import { isActivePaid, planLimits } from '../billing/entitlements'
 import { meteredResults, overageCents, overagePrice, planPriceCents } from '../billing/polar'
 import { periodKey } from '../billing/usage'
 import { db } from '../db'
-import { artifact, member, organization, project, run, subscription, test, usagePeriod, user } from '../db/schemas/index'
+import { account, apikey, artifact, member, organization, project, run, subscription, test, usagePeriod, user } from '../db/schemas/index'
 import { cloud } from '../lib/env'
 
 // Cross-org operator analytics: unscoped, read-everything. Only ever reached via
@@ -115,6 +115,60 @@ export async function signupsPerWeek(weeks = 12): Promise<Bucket[]> {
     .where(and(gte(user.createdAt, since), userIds.length ? notInArray(user.id, userIds) : undefined))
     .groupBy(bucket)
     .orderBy(bucket)
+}
+
+export interface FunnelRow {
+  // Provider of the user's first account: 'credential' (email), 'github', 'google'.
+  method: string
+  signedUp: number
+  tokenCreated: number
+  firstRun: number
+  active7d: number
+}
+
+// Signup cohort of the last `days`, and how far each user got. A user counts a step when any
+// workspace they belong to reached it, so an invited teammate of a reporting team is activated.
+export async function activationFunnel(days = 90): Promise<FunnelRow[]> {
+  const since = new Date(Date.now() - days * DAY)
+  const since7 = new Date(Date.now() - 7 * DAY)
+  const { userIds } = await internalIds()
+
+  const hasRun = (after?: Date) => sql`exists (
+    select 1 from orgs o
+    inner join ${project} on ${project.organizationId} = o.org_id
+    inner join ${run} on ${run.projectId} = ${project.id}
+    where o.user_id = c.id ${after ? sql`and ${run.startedAt} >= ${after}` : sql``}
+  )`
+
+  // Raw execute: a select() list strips table qualifiers, which breaks correlated subqueries.
+  const { rows } = await db.execute<FunnelRow & Record<string, unknown>>(sql`
+    with cohort as (
+      select ${user.id} as id, coalesce((
+        select ${account.providerId} from ${account}
+        where ${account.userId} = ${user.id}
+        order by ${account.createdAt} limit 1
+      ), 'unknown') as method
+      from ${user}
+      where ${user.createdAt} >= ${since} ${userIds.length ? sql`and ${notInArray(user.id, userIds)}` : sql``}
+    ),
+    orgs as (
+      select c.id as user_id, ${member.organizationId} as org_id
+      from cohort c inner join ${member} on ${member.userId} = c.id
+    )
+    select
+      c.method,
+      count(*)::int as "signedUp",
+      count(*) filter (where exists (
+        select 1 from orgs o inner join ${apikey} on ${apikey.referenceId} = o.org_id
+        where o.user_id = c.id
+      ))::int as "tokenCreated",
+      count(*) filter (where ${hasRun()})::int as "firstRun",
+      count(*) filter (where ${hasRun(since7)})::int as "active7d"
+    from cohort c
+    group by c.method
+    order by "signedUp" desc
+  `)
+  return rows
 }
 
 export async function runsPerDay(days = 30): Promise<Bucket[]> {

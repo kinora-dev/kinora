@@ -1,6 +1,7 @@
 import { until } from '@vueuse/core'
 import { createRouter, createWebHistory } from 'vue-router'
 import { useServerConfig } from '@/composables/queries'
+import { track } from '@/lib/analytics'
 import { session } from '@/lib/session'
 
 export const router = createRouter({
@@ -93,6 +94,13 @@ router.beforeEach(async (to) => {
   if (session.bootError.value)
     return
   const authed = !!session.user.value
+  // Set by SocialButtons' newUserCallbackURL on an OAuth signup.
+  if (typeof to.query.signup === 'string') {
+    if (authed)
+      track('signup', { method: to.query.signup })
+    const { signup: _, ...query } = to.query
+    return { path: to.path, query, hash: to.hash, replace: true }
+  }
   // Invite acceptance handles both guest and authed states itself.
   if (to.meta.invite)
     return

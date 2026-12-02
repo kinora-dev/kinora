@@ -124,3 +124,7 @@ export function useAdminTimeseries() {
 export function useAdminAccounts() {
   return useAsyncState(() => trpc.admin.accounts.query(), [], QUERY_OPTIONS)
 }
+
+export function useAdminFunnel() {
+  return useAsyncState(() => trpc.admin.funnel.query(), [], QUERY_OPTIONS)
+}

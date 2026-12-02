@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { recordResults } from '../src/billing/usage'
 import { db } from '../src/db'
 import { artifact, organization, subscription, user } from '../src/db/schemas/index'
-import { adminOverview, listAccounts, runsPerDay, signupsPerWeek } from '../src/reports/admin-queries'
+import { activationFunnel, adminOverview, listAccounts, runsPerDay, signupsPerWeek } from '../src/reports/admin-queries'
 import { caller, createApiKey, createUser, ingest, ownedOrgId, runPayload } from './helpers'
 
 describe('admin analytics queries', () => {
@@ -122,6 +122,20 @@ describe('admin analytics queries', () => {
 
     const runs = await runsPerDay()
     expect(runs.reduce((s, b) => s + b.count, 0)).toBe(2)
+  })
+
+  it('activationFunnel counts how far each signup got', async () => {
+    await createUser('signed-up@test.dev')
+    const tokenOnly = await createUser('token-only@test.dev')
+    await createApiKey(tokenOnly.id)
+    const ran = await createUser('ran@test.dev')
+    await ingest(await createApiKey(ran.id), runPayload('web-app'))
+    const internal = await createUser('dogfood@test.dev')
+    await db.update(organization).set({ internal: true }).where(eq(organization.id, await ownedOrgId(internal.id)))
+
+    expect(await activationFunnel()).toEqual([
+      { method: 'credential', signedUp: 3, tokenCreated: 2, firstRun: 1, active7d: 1 },
+    ])
   })
 
   it('excludes internal orgs and their owners from every metric', async () => {

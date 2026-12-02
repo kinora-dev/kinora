@@ -24,7 +24,10 @@ async function signIn(provider: Provider): Promise<void> {
   // Honor ?redirect= (e.g. /device?user_code=…) so OAuth returns there, not the overview.
   const r = route.query.redirect
   const callbackURL = typeof r === 'string' && r.startsWith('/') ? `${window.location.origin}${r}` : window.location.origin
-  const { error } = await authClient.signIn.social({ provider, callbackURL })
+  // better-auth sends brand-new accounts here instead; the router tracks the signup and drops the param.
+  const newUser = new URL(callbackURL)
+  newUser.searchParams.set('signup', provider)
+  const { error } = await authClient.signIn.social({ provider, callbackURL, newUserCallbackURL: newUser.href })
   if (error) {
     toast.error(error.message ?? `Could not sign in with ${provider}`)
     pending.value = null
