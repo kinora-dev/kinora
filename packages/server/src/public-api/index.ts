@@ -35,15 +35,29 @@ const MAX_ARTIFACT_BYTES = 100 * 1024 * 1024
 // referenceId is the owning organization id.
 export const publicApi = new Hono<{ Variables: { orgId: string } }>()
 
+// Better Auth's `start`: lets a rejected key be matched to its row without logging the secret.
+const KEY_START_LENGTH = 6
+
+// Clients print `error` as-is in the CI log, so it says what to do next.
+export function apiKeyRejection(reason: string, key: string | null): string {
+  const tokensUrl = `${env.WEB_ORIGIN}/settings/workspace`
+  if (key === null)
+    return 'Missing API key: send "Authorization: Bearer <token>" (the reporter and CLI read it from KINORA_TOKEN).'
+  if (reason === 'KEY_DISABLED' || reason === 'KEY_EXPIRED')
+    return `This API key is ${reason === 'KEY_DISABLED' ? 'disabled' : 'expired'}. Create a new one at ${tokensUrl}`
+  const prefixHint = key.length <= KEY_START_LENGTH + 2 ? ' This looks like the short prefix from the token list, not the full token.' : ''
+  return `Invalid API key for ${env.BASE_URL}.${prefixHint} Use the full token, shown once when it was created, or create a new one at ${tokensUrl}`
+}
+
 publicApi.use('*', async (c, next) => {
   const header = c.req.header('Authorization')
-  if (!header?.startsWith(BEARER_PREFIX))
-    return c.json({ error: 'Invalid API key' }, 401)
-
-  const key = header.slice(BEARER_PREFIX.length).trim()
-  const verification = await auth.api.verifyApiKey({ body: { key } })
-  if (!verification.valid || !verification.key)
-    return c.json({ error: 'Invalid API key' }, 401)
+  const key = header?.startsWith(BEARER_PREFIX) ? header.slice(BEARER_PREFIX.length).trim() : null
+  const verification = key ? await auth.api.verifyApiKey({ body: { key } }) : null
+  if (!key || !verification?.valid || !verification.key) {
+    const reason = key ? (verification?.error?.code ?? 'INVALID_API_KEY') : 'MISSING'
+    logger.warn({ reason, keyStart: key?.slice(0, KEY_START_LENGTH), keyLength: key?.length }, 'api key rejected')
+    return c.json({ error: apiKeyRejection(reason, key) }, 401)
+  }
 
   c.set('orgId', verification.key.referenceId)
   await next()

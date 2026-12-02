@@ -1,9 +1,10 @@
 import { makeTestKey, MAX_TESTS_PER_RUN } from '@kinora/core'
 import { count, eq } from 'drizzle-orm'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { currentPeriodResults } from '../src/billing/usage'
 import { db } from '../src/db'
-import { organization, test } from '../src/db/schemas/index'
+import { apikey, organization, test } from '../src/db/schemas/index'
+import { logger } from '../src/lib/logger'
 import { createApiKey, createUser, ingest, ownedOrgId, runPayload } from './helpers'
 
 describe('ingest /api/v1/runs', () => {
@@ -15,6 +16,30 @@ describe('ingest /api/v1/runs', () => {
   it('rejects an invalid api key', async () => {
     const res = await ingest('not-a-real-key')
     expect(res.status).toBe(401)
+  })
+
+  it('explains each api key rejection and logs it with the key start, never the key', async () => {
+    const warn = vi.spyOn(logger, 'warn')
+    const error = async (key: string | null) => ((await (await ingest(key)).json()) as { error: string }).error
+
+    expect(await error(null)).toMatch(/^Missing API key/)
+    expect(await error('not-a-real-key')).toMatch(/^Invalid API key for .+ create a new one at .+\/settings\/workspace$/)
+    expect(await error('MxslmP')).toContain('short prefix from the token list')
+
+    const user = await createUser()
+    const key = await createApiKey(user.id)
+    await db.update(apikey).set({ enabled: false })
+    expect(await error(key)).toMatch(/^This API key is disabled/)
+
+    const rejections = warn.mock.calls.filter(call => call[1] === 'api key rejected').map(call => call[0])
+    expect(rejections).toEqual([
+      { reason: 'MISSING', keyStart: undefined, keyLength: undefined },
+      expect.objectContaining({ keyStart: 'not-a-', keyLength: 14 }),
+      expect.objectContaining({ keyStart: 'MxslmP', keyLength: 6 }),
+      { reason: 'KEY_DISABLED', keyStart: key.slice(0, 6), keyLength: key.length },
+    ])
+    expect(JSON.stringify(rejections)).not.toContain(key)
+    warn.mockRestore()
   })
 
   it('creates the project, run and tests, and computes countsByTag', async () => {
