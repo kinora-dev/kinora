@@ -4,22 +4,21 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Badge } from '@kinora/ui/badge'
 import { Button } from '@kinora/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@kinora/ui/card'
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@kinora/ui/form'
+import { Field, FieldError, FieldLabel } from '@kinora/ui/field'
 import { Input } from '@kinora/ui/input'
 import { SegmentedControl } from '@kinora/ui/segmented-control'
 import { colorMode } from '@kinora/ui/theme'
 import { CircleAlert, CircleCheck, Monitor, Moon, Sun } from '@lucide/vue'
-import { toTypedSchema } from '@vee-validate/zod'
-import { useForm } from 'vee-validate'
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { z } from 'zod'
 import { useDemo, useServerConfig } from '@/composables/queries'
 import { authClient } from '@/lib/auth'
+import { fieldErrors } from '@/lib/form'
 import { session } from '@/lib/session'
 
-const labelClass = 'font-mono text-[11px] tracking-wider text-muted-foreground uppercase'
+const labelClass = 'font-mono text-[11px] tracking-wider text-muted-foreground uppercase group-data-[invalid=true]/field:text-destructive'
 
 // Social-only users have no password credential: email/password editing is hidden for them.
 const hasPassword = computed(() => session.user.value?.hasPassword ?? false)
@@ -96,33 +95,44 @@ async function resendVerification(): Promise<void> {
 }
 
 // --- Password ---
-const { handleSubmit: submitPassword, isSubmitting: pwSubmitting, resetForm: resetPw, setFieldError: setPwError, meta: pwMeta } = useForm({
-  validationSchema: toTypedSchema(
-    z.object({
-      currentPassword: z.string().min(1, 'Current password is required'),
-      newPassword: z.string().min(8, 'At least 8 characters'),
-      confirmPassword: z.string().min(1, 'Confirm your password'),
-    }).refine(d => d.newPassword === d.confirmPassword, {
-      message: 'Passwords do not match',
-      path: ['confirmPassword'],
-    }),
-  ),
-  initialValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
+const pwSchema = z.object({
+  currentPassword: z.string().min(1, 'Current password is required'),
+  newPassword: z.string().min(8, 'At least 8 characters'),
+  confirmPassword: z.string().min(1, 'Confirm your password'),
+}).refine(d => d.newPassword === d.confirmPassword, {
+  message: 'Passwords do not match',
+  path: ['confirmPassword'],
 })
+const pw = reactive({ currentPassword: '', newPassword: '', confirmPassword: '' })
+const pwResult = computed(() => pwSchema.safeParse(pw))
+const pwServerError = ref('')
+const pwSubmitting = ref(false)
+// Submit stays disabled until the form is valid, so errors show live on the fields already typed in.
+const pwErrors = computed<Record<string, string>>(() => {
+  const live = pwResult.value.success ? {} : fieldErrors(pwResult.value.error)
+  const shown = Object.fromEntries(Object.entries(live).filter(([field]) => pw[field as keyof typeof pw] !== ''))
+  return pwServerError.value ? { ...shown, currentPassword: pwServerError.value } : shown
+})
+watch(() => pw.currentPassword, () => (pwServerError.value = ''))
 
-const onPassword = submitPassword(async (values) => {
+async function onPassword(): Promise<void> {
+  const result = pwResult.value
+  if (!result.success)
+    return
+  pwSubmitting.value = true
   const { error } = await authClient.changePassword({
-    currentPassword: values.currentPassword,
-    newPassword: values.newPassword,
+    currentPassword: result.data.currentPassword,
+    newPassword: result.data.newPassword,
     revokeOtherSessions: true,
   })
+  pwSubmitting.value = false
   if (error) {
-    setPwError('currentPassword', error.message ?? 'Could not change password')
+    pwServerError.value = error.message ?? 'Could not change password'
     return
   }
-  resetPw()
+  Object.assign(pw, { currentPassword: '', newPassword: '', confirmPassword: '' })
   toast.success('Password changed')
-})
+}
 
 // --- Delete account ---
 const router = useRouter()
@@ -220,41 +230,44 @@ async function deleteAccount(): Promise<void> {
         <CardDescription>Changing it signs out your other sessions.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form class="flex flex-col gap-4" @submit="onPassword">
-          <FormField v-slot="{ componentField }" name="currentPassword">
-            <FormItem>
-              <FormLabel :class="labelClass">
-                Current password
-              </FormLabel>
-              <FormControl>
-                <Input type="password" autocomplete="current-password" v-bind="componentField" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
-          <FormField v-slot="{ componentField }" name="newPassword">
-            <FormItem>
-              <FormLabel :class="labelClass">
-                New password
-              </FormLabel>
-              <FormControl>
-                <Input type="password" autocomplete="new-password" placeholder="at least 8 characters" v-bind="componentField" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
-          <FormField v-slot="{ componentField }" name="confirmPassword">
-            <FormItem>
-              <FormLabel :class="labelClass">
-                Confirm new password
-              </FormLabel>
-              <FormControl>
-                <Input type="password" autocomplete="new-password" placeholder="••••••••" v-bind="componentField" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
-          <Button type="submit" :disabled="pwSubmitting || !pwMeta.valid || isDemo" size="sm" class="self-start font-mono text-xs">
+        <form class="flex flex-col gap-4" novalidate @submit.prevent="onPassword">
+          <Field class="gap-2" :data-invalid="!!pwErrors.currentPassword || undefined">
+            <FieldLabel for="pw-current" :class="labelClass">
+              Current password
+            </FieldLabel>
+            <Input
+              id="pw-current" v-model="pw.currentPassword" type="password" autocomplete="current-password"
+              :aria-invalid="!!pwErrors.currentPassword" :aria-describedby="pwErrors.currentPassword ? 'pw-current-error' : undefined"
+            />
+            <FieldError v-if="pwErrors.currentPassword" id="pw-current-error">
+              {{ pwErrors.currentPassword }}
+            </FieldError>
+          </Field>
+          <Field class="gap-2" :data-invalid="!!pwErrors.newPassword || undefined">
+            <FieldLabel for="pw-new" :class="labelClass">
+              New password
+            </FieldLabel>
+            <Input
+              id="pw-new" v-model="pw.newPassword" type="password" autocomplete="new-password" placeholder="at least 8 characters"
+              :aria-invalid="!!pwErrors.newPassword" :aria-describedby="pwErrors.newPassword ? 'pw-new-error' : undefined"
+            />
+            <FieldError v-if="pwErrors.newPassword" id="pw-new-error">
+              {{ pwErrors.newPassword }}
+            </FieldError>
+          </Field>
+          <Field class="gap-2" :data-invalid="!!pwErrors.confirmPassword || undefined">
+            <FieldLabel for="pw-confirm" :class="labelClass">
+              Confirm new password
+            </FieldLabel>
+            <Input
+              id="pw-confirm" v-model="pw.confirmPassword" type="password" autocomplete="new-password" placeholder="••••••••"
+              :aria-invalid="!!pwErrors.confirmPassword" :aria-describedby="pwErrors.confirmPassword ? 'pw-confirm-error' : undefined"
+            />
+            <FieldError v-if="pwErrors.confirmPassword" id="pw-confirm-error">
+              {{ pwErrors.confirmPassword }}
+            </FieldError>
+          </Field>
+          <Button type="submit" :disabled="pwSubmitting || !pwResult.success || isDemo" size="sm" class="self-start font-mono text-xs">
             {{ pwSubmitting ? 'Saving…' : 'Change password' }}
           </Button>
         </form>

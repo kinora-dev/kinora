@@ -11,10 +11,6 @@ trustPolicyExclude:
   - undici-types
   - semver
 
-peerDependencyRules:
-  allowedVersions:
-    '@vee-validate/zod>zod': '4'
-
 shellEmulator: true
 
 packages:
