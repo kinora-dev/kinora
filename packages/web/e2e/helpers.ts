@@ -160,11 +160,11 @@ async function* runIds(page: Page, projectId: string): AsyncGenerator<string> {
 
 // Find a run whose report has a test matching `pred` (which seeded tests get
 // traces / annotations is randomised, so we probe rather than hardcode).
-async function findRun(page: Page, pred: (test: RunReport['tests'][number]) => boolean): Promise<{ slug: string, runId: string }> {
+async function findRun(page: Page, pred: (test: RunReport['tests'][number]) => boolean, keep: (report: RunReport) => boolean = () => true): Promise<{ slug: string, runId: string }> {
   for (const project of await query<ProjectListing[]>(page, 'dashboard.projects', {}) ?? []) {
     for await (const runId of runIds(page, project.id)) {
       const report = await query<RunReport>(page, 'dashboard.run', { projectId: project.id, runId })
-      if (report?.tests.some(pred))
+      if (report && keep(report) && report.tests.some(pred))
         return { slug: project.id, runId }
     }
   }
@@ -180,8 +180,9 @@ export function findAnnotatedRun(page: Page): Promise<{ slug: string, runId: str
   return findRun(page, t => t.annotations.some(a => a.type === 'skip'))
 }
 
+// Incident runs (e.g. from incident-run.spec) stay out of failure clusters and test health.
 export function findFailingRun(page: Page): Promise<{ slug: string, runId: string }> {
-  return findRun(page, t => t.status === 'unexpected' && t.errors.length > 0)
+  return findRun(page, t => t.status === 'unexpected' && t.errors.length > 0, r => !r.meta.incident)
 }
 
 // A project with >= 2 runs; returns the latest as head and the one before as base.
