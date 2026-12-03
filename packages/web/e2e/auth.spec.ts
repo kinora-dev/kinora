@@ -73,7 +73,8 @@ test('rejects sign-up with an existing email', async ({ page }) => {
 
 test('signs out back to login', async ({ page }) => {
   await login(page)
-  await page.getByTitle('Demo User').click()
+  // Exact: assigned failure clusters on the overview carry "Assigned to Demo User" titles.
+  await page.getByTitle('Demo User', { exact: true }).click()
   await page.getByRole('menuitem', { name: 'Sign out' }).click()
   await expect(page).toHaveURL(/\/login$/)
 })
