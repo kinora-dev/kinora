@@ -2,6 +2,7 @@
 import type { HTMLAttributes } from 'vue'
 import type { ChartConfig } from '../chart'
 import { VisArea, VisAxis, VisLine, VisXYContainer } from '@unovis/vue'
+import { usePreferredReducedMotion } from '@vueuse/core'
 import { ChartContainer, ChartCrosshair, ChartTooltip, ChartTooltipContent, componentToString } from '../chart'
 
 // Thin kinora wrapper over the shadcn-vue chart primitives (Unovis) for single-series time bands.
@@ -21,11 +22,13 @@ const props = defineProps<{
 const tooltip = componentToString(props.config, ChartTooltipContent, {
   labelFormatter: props.xTickFormat ? (d: number | Date) => props.xTickFormat!(Number(d)) : undefined,
 })
+
+const still = usePreferredReducedMotion().value === 'reduce'
 </script>
 
 <template>
   <ChartContainer :config="config" :class="props.class" cursor>
-    <VisXYContainer :data="data">
+    <VisXYContainer :data="data" :duration="still ? 0 : undefined">
       <VisArea :x="x" :y="y" :color="`var(--color-${seriesKey})`" :opacity="0.15" />
       <VisLine :x="x" :y="y" :color="`var(--color-${seriesKey})`" />
       <VisAxis
