@@ -95,6 +95,18 @@ describe('admin analytics queries', () => {
     expect(row).toMatchObject({ unlimited: true, includedResults: null, usagePct: null, storageLimitBytes: null })
   })
 
+  it('listAccounts shows lifted limits until their date, then the plan caps again', async () => {
+    const lifted = await createUser('eval@test.dev')
+    const expired = await createUser('expired@test.dev')
+    const until = new Date(Date.now() + 86_400_000)
+    await db.update(organization).set({ limitsLiftedUntil: until }).where(eq(organization.id, await ownedOrgId(lifted.id)))
+    await db.update(organization).set({ limitsLiftedUntil: new Date(Date.now() - 1000) }).where(eq(organization.id, await ownedOrgId(expired.id)))
+
+    const rows = await listAccounts()
+    expect(rows.find(r => r.ownerEmail === 'eval@test.dev')).toMatchObject({ unlimited: true, limitsLiftedUntil: until.toISOString(), includedResults: null })
+    expect(rows.find(r => r.ownerEmail === 'expired@test.dev')).toMatchObject({ unlimited: false, limitsLiftedUntil: null, includedResults: 2500 })
+  })
+
   it('listAccounts sorts by lastRunAt desc, nulls last', async () => {
     const a = await createUser('sort-a@test.dev')
     const b = await createUser('sort-b@test.dev')

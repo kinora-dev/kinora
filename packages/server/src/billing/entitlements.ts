@@ -1,6 +1,6 @@
 import { and, eq, sql } from 'drizzle-orm'
 import { db } from '../db'
-import { member, subscription, user } from '../db/schemas/index'
+import { member, organization, subscription, user } from '../db/schemas/index'
 import { cloud, env } from '../lib/env'
 import { sendMail } from '../lib/mailer'
 
@@ -186,6 +186,14 @@ export async function ownerIsAdmin(organizationId: string): Promise<boolean> {
   return owner?.role === 'admin'
 }
 
+export async function limitsLifted(organizationId: string, now = new Date()): Promise<boolean> {
+  const org = await db.query.organization.findFirst({
+    where: eq(organization.id, organizationId),
+    columns: { limitsLiftedUntil: true },
+  })
+  return !!org?.limitsLiftedUntil && org.limitsLiftedUntil > now
+}
+
 export async function getEntitlements(organizationId: string): Promise<Entitlements> {
   if (!cloud)
     return { tier: 'selfhost', ...UNLIMITED }
@@ -195,8 +203,8 @@ export async function getEntitlements(organizationId: string): Promise<Entitleme
     columns: { tier: true },
   })
   const tier = row?.tier ?? 'free'
-  // Admins keep their real tier label but get no caps.
-  if (await ownerIsAdmin(organizationId))
+  // Admins and workspaces under evaluation keep their real tier label but get no caps.
+  if (await ownerIsAdmin(organizationId) || await limitsLifted(organizationId))
     return { tier, ...UNLIMITED }
 
   return { tier, ...LIMITS[tier] }

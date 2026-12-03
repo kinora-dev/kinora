@@ -1,6 +1,6 @@
-import { and, desc, eq, inArray, lt, notInArray } from 'drizzle-orm'
+import { and, desc, eq, gt, inArray, lt, notInArray } from 'drizzle-orm'
 import { db } from '../db'
-import { artifact, project, run, subscription, test } from '../db/schemas/index'
+import { artifact, organization, project, run, subscription, test } from '../db/schemas/index'
 import { cloud, retentionPolicy } from '../lib/env'
 import { logger } from '../lib/logger'
 import { storage } from '../lib/storage'
@@ -183,11 +183,18 @@ export async function purgeExpiredRuns(now: Date): Promise<PurgeResult> {
     .select({ organizationId: subscription.organizationId, tier: subscription.tier })
     .from(subscription)
 
-  const teamOrgs = subs.filter(s => s.tier === 'team').map(s => s.organizationId)
-  const proOrgs = subs.filter(s => s.tier === 'pro').map(s => s.organizationId)
-  const paidOrgs = subs
+  // Lifted limits include retention: an evaluation keeps its whole history until the date passes.
+  const lifted = new Set((await db
+    .select({ id: organization.id })
+    .from(organization)
+    .where(gt(organization.limitsLiftedUntil, now))).map(o => o.id))
+  const kept = (orgId: string) => !lifted.has(orgId)
+
+  const teamOrgs = subs.filter(s => s.tier === 'team' && kept(s.organizationId)).map(s => s.organizationId)
+  const proOrgs = subs.filter(s => s.tier === 'pro' && kept(s.organizationId)).map(s => s.organizationId)
+  const paidOrgs = [...subs
     .filter(s => s.tier === 'team' || s.tier === 'pro' || s.tier === 'enterprise')
-    .map(s => s.organizationId)
+    .map(s => s.organizationId), ...lifted]
 
   const stats: PurgeStats = { blobFailures: 0 }
   let deleted = 0

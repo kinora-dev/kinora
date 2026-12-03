@@ -119,6 +119,8 @@ function shortDay(iso: string): string {
 // What the collapsed `plan` hides: a lapsed paid plan, a scheduled cancellation, the renewal date.
 function planNote(a: Account): { text: string, tone: string } | null {
   const sub = a.subscription
+  if (a.limitsLiftedUntil)
+    return { text: `limits lifted until ${shortDay(a.limitsLiftedUntil)}`, tone: 'text-signal' }
   if (a.unlimited)
     return { text: 'admin · no caps', tone: 'text-muted-foreground' }
   if (!sub)

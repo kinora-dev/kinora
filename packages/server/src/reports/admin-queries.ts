@@ -37,8 +37,10 @@ export interface AccountRow {
   lastRunAt: string | null
   // Raw billing state; `plan` above collapses anything that is not an active paid plan to 'free'.
   subscription: { tier: string, status: string | null, currentPeriodEnd: string | null, cancelAtPeriodEnd: boolean } | null
-  // Owner is a platform admin: the workspace has no caps whatever its plan.
+  // Owner is a platform admin, or limits are lifted: the workspace has no caps whatever its plan.
   unlimited: boolean
+  // Set while an evaluation lifts the caps and retention (operator override).
+  limitsLiftedUntil: string | null
   usedResults: number
   // null = unlimited.
   includedResults: number | null
@@ -195,7 +197,7 @@ export async function listAccounts(): Promise<AccountRow[]> {
 
   const [orgs, owners, memberCounts, projectCounts, lastRuns, subs, usage, recentRuns, storage] = await Promise.all([
     db
-      .select({ id: organization.id, name: organization.name })
+      .select({ id: organization.id, name: organization.name, limitsLiftedUntil: organization.limitsLiftedUntil })
       .from(organization)
       .where(eq(organization.internal, false)),
     db
@@ -254,7 +256,8 @@ export async function listAccounts(): Promise<AccountRow[]> {
     // Only an active paid subscription counts as its tier; canceled/past-due collapses to free.
     const plan = sub && isActivePaid(sub.tier, sub.status) ? sub.tier : 'free'
     const limits = planLimits(plan)
-    const unlimited = owner?.role === 'admin'
+    const lifted = o.limitsLiftedUntil && o.limitsLiftedUntil > now ? o.limitsLiftedUntil : null
+    const unlimited = owner?.role === 'admin' || !!lifted
     const productId = plan === 'pro' ? cloud?.proProductId : plan === 'team' ? cloud?.teamProductId : undefined
 
     // Paid plans are billed by Polar on the subscription cycle: show that figure, as their settings do.
@@ -277,6 +280,7 @@ export async function listAccounts(): Promise<AccountRow[]> {
         ? { tier: sub.tier, status: sub.status, currentPeriodEnd: sub.currentPeriodEnd?.toISOString() ?? null, cancelAtPeriodEnd: sub.cancelAtPeriodEnd }
         : null,
       unlimited,
+      limitsLiftedUntil: lifted?.toISOString() ?? null,
       usedResults,
       includedResults,
       usagePct: includedResults ? Math.round((usedResults / includedResults) * 100) : null,

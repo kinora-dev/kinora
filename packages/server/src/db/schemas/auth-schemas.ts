@@ -112,6 +112,8 @@ export const organization = pgTable('organization', {
   metadata: text('metadata'),
   // Operator flag: dogfood/test orgs, excluded from platform-admin metrics by default.
   internal: boolean('internal').default(false).notNull(),
+  // Operator override for an evaluation: no plan caps and no run retention until then. Set by hand.
+  limitsLiftedUntil: timestamp('limits_lifted_until'),
   usageNearEmailEnabled: boolean('usage_near_email_enabled').default(true).notNull(),
   usageLimitEmailEnabled: boolean('usage_limit_email_enabled').default(true).notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
