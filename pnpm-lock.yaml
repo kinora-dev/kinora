@@ -265,8 +265,8 @@ importers:
         specifier: workspace:*
         version: link:../ui
       '@lucide/vue':
-        specifier: ^1.70.0
-        version: 1.70.0(vue@3.5.47(typescript@6.0.3))
+        specifier: ^1.87.0
+        version: 1.87.0(vue@3.5.47(typescript@6.0.3))
       '@sentry/electron':
         specifier: ^7.20.2
         version: 7.20.2(@opentelemetry/core@2.12.0(@opentelemetry/api@1.10.0))(supports-color@10.2.2)
@@ -524,8 +524,8 @@ importers:
         specifier: ^1.2.5
         version: 1.2.5
       '@lucide/vue':
-        specifier: ^1.70.0
-        version: 1.70.0(vue@3.5.47(typescript@6.0.3))
+        specifier: ^1.87.0
+        version: 1.87.0(vue@3.5.47(typescript@6.0.3))
       '@sentry/vue':
         specifier: ^11.11.0
         version: 11.11.0(vue@3.5.47(typescript@6.0.3))
@@ -597,8 +597,8 @@ importers:
         specifier: workspace:*
         version: link:../core
       '@lucide/vue':
-        specifier: ^1.70.0
-        version: 1.70.0(vue@3.5.47(typescript@6.0.3))
+        specifier: ^1.87.0
+        version: 1.87.0(vue@3.5.47(typescript@6.0.3))
       '@tanstack/vue-table':
         specifier: ^9.3.1
         version: 9.3.1(vue@3.5.47(typescript@6.0.3))
@@ -725,8 +725,8 @@ importers:
         specifier: workspace:*
         version: link:../ui
       '@lucide/vue':
-        specifier: ^1.70.0
-        version: 1.70.0(vue@3.5.47(typescript@6.0.3))
+        specifier: ^1.87.0
+        version: 1.87.0(vue@3.5.47(typescript@6.0.3))
       '@polar-sh/better-auth':
         specifier: ^2.1.4
         version: 2.1.4(@polar-sh/sdk@1.1.0(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@2.12.0(@opentelemetry/api@1.10.0)))(@stripe/react-stripe-js@5.6.1(@stripe/stripe-js@8.11.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stripe/stripe-js@8.11.0)(better-auth@1.7.29(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.8)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3)))(react@19.3.1)(zod@4.6.7)
@@ -1748,8 +1748,8 @@ packages:
   '@lezer/xml@1.0.6':
     resolution: {integrity: sha512-CdDwirL0OEaStFue/66ZmFSeppuL6Dwjlk8qk153mSQwiSH/Dlri4GNymrNWnUmPl2Um7QfV1FO9KFUyX3Twww==}
 
-  '@lucide/vue@1.70.0':
-    resolution: {integrity: sha512-kutUu3oEtfQnyaP6hh76ShG2dxa8PiL6uY3rk3DqclQe0Vd2FtPlnclezR0XMQtlFMPiEaCOXDSuhehFHW5ErQ==}
+  '@lucide/vue@1.87.0':
+    resolution: {integrity: sha512-eQZMGUzcm7fZE3Mto3t9q/pMA5/kYK1xF87SGXm6Po/RlY6FowyhrWN3kav/0V/jERe7dhARrXxHkQhCwRJkAQ==}
     peerDependencies:
       vue: '>=3.0.1'
 
@@ -8362,7 +8362,7 @@ snapshots:
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.12
 
-  '@lucide/vue@1.70.0(vue@3.5.47(typescript@6.0.3))':
+  '@lucide/vue@1.87.0(vue@3.5.47(typescript@6.0.3))':
     dependencies:
       vue: 3.5.47(typescript@6.0.3)
 
