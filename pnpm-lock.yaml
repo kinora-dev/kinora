@@ -439,8 +439,8 @@ importers:
         specifier: ^3.3.0
         version: 3.3.0(pg@8.23.1)(supports-color@10.2.2)
       nodemailer:
-        specifier: ^10.4.0
-        version: 10.4.0
+        specifier: ^10.6.3
+        version: 10.6.3
       pg:
         specifier: ^8.23.1
         version: 8.23.1
@@ -5712,8 +5712,8 @@ packages:
     resolution: {integrity: sha512-6li2QanLsAXpIH2R6j77MzRyvOyrvdTqlKtO4CgBdHGNvN99ZZfyxszHc5o5+IZBWD5u6Hzwg83JoGXmqZNG9Q==}
     engines: {node: '>=18'}
 
-  nodemailer@10.4.0:
-    resolution: {integrity: sha512-fyy6r4Q5euRJ9Qr3Cts9K7SZrfe9zmz9oLOYiAR02MEJRDRci+99y0OoYBYBgpLffOqkkjXrB/d26VfiMje/kA==}
+  nodemailer@10.6.3:
+    resolution: {integrity: sha512-Dv3Q5hYfKOhVzrs6NeJDJm29wurE9pgoVLu7u/o7yvyRQxh1TFTVMPmBtgAZA7SS3SP2nC3RcwMf7vgxlyc21g==}
     engines: {node: '>=20.0.0'}
 
   nopt@9.0.0:
@@ -8252,7 +8252,7 @@ snapshots:
       drizzle-orm: 0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.8)(pg@8.23.1)
       hono: 4.13.23
       knex: 3.3.0(pg@8.23.1)(supports-color@10.2.2)
-      nodemailer: 10.4.0
+      nodemailer: 10.6.3
       pg: 8.23.1
       pino: 10.4.0
       pino-pretty: 13.2.0
@@ -12496,7 +12496,7 @@ snapshots:
 
   node-releases@2.0.63: {}
 
-  nodemailer@10.4.0: {}
+  nodemailer@10.6.3: {}
 
   nopt@9.0.0:
     dependencies:
