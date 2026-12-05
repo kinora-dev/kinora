@@ -44,7 +44,18 @@ if (app.isPackaged && config.sentryDsn) {
     environment: 'production',
     release: `@kinora/desktop@${app.getVersion()}`,
     tracesSampleRate: 0.1,
-    sendDefaultPii: false,
+    // v8 dropped sendDefaultPii and dataCollection collects everything by default, so restrict it.
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: false,
+      httpBodies: [],
+      urlQueryParams: false,
+      genAI: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      queues: false,
+      stackFrameVariables: false,
+    },
   })
 }
 // Aborts the in-flight device-flow poll when the user cancels.
