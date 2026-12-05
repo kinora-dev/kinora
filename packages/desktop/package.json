@@ -24,8 +24,8 @@
     "@kinora/ui": "workspace:*",
     "@lucide/vue": "^1.87.0",
     "@sentry/electron": "^7.20.2",
-    "@trpc/client": "^11.28.3",
-    "@trpc/server": "^11.28.3",
+    "@trpc/client": "^11.36.4",
+    "@trpc/server": "^11.36.4",
     "electron-updater": "^6.8.11",
     "fflate": "^0.8.3",
     "vue": "^3.5.47"

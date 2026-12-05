@@ -271,11 +271,11 @@ importers:
         specifier: ^7.20.2
         version: 7.20.2(@opentelemetry/core@2.12.1(@opentelemetry/api@1.10.0))(supports-color@10.2.2)
       '@trpc/client':
-        specifier: ^11.28.3
-        version: 11.36.2(@trpc/server@11.36.2(typescript@6.0.3))(typescript@6.0.3)
+        specifier: ^11.36.4
+        version: 11.36.4(@trpc/server@11.36.4(typescript@6.0.3))(typescript@6.0.3)
       '@trpc/server':
-        specifier: ^11.28.3
-        version: 11.36.2(typescript@6.0.3)
+        specifier: ^11.36.4
+        version: 11.36.4(typescript@6.0.3)
       electron-updater:
         specifier: ^6.8.11
         version: 6.8.11(supports-color@10.2.2)
@@ -407,7 +407,7 @@ importers:
         version: 2.1.11(hono@4.13.23)
       '@hono/trpc-server':
         specifier: ^0.4.2
-        version: 0.4.2(@trpc/server@11.36.2(typescript@6.0.3))(hono@4.13.23)
+        version: 0.4.2(@trpc/server@11.36.4(typescript@6.0.3))(hono@4.13.23)
       '@hono/zod-validator':
         specifier: ^0.9.1
         version: 0.9.1(hono@4.13.23)(zod@4.6.7)
@@ -421,8 +421,8 @@ importers:
         specifier: ^11.23.0
         version: 11.23.0
       '@trpc/server':
-        specifier: ^11.28.3
-        version: 11.36.2(typescript@6.0.3)
+        specifier: ^11.36.4
+        version: 11.36.4(typescript@6.0.3)
       better-auth:
         specifier: ^1.7.29
         version: 1.7.29(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3))
@@ -737,8 +737,8 @@ importers:
         specifier: ^11.23.0
         version: 11.23.0(vue@3.5.47(typescript@6.0.3))
       '@trpc/client':
-        specifier: ^11.28.3
-        version: 11.36.2(@trpc/server@11.36.2(typescript@6.0.3))(typescript@6.0.3)
+        specifier: ^11.36.4
+        version: 11.36.4(@trpc/server@11.36.4(typescript@6.0.3))(typescript@6.0.3)
       '@vueuse/core':
         specifier: ^15.1.0
         version: 15.1.0(vue@3.5.47(typescript@6.0.3))
@@ -789,8 +789,8 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       '@trpc/server':
-        specifier: ^11.28.3
-        version: 11.36.2(typescript@6.0.3)
+        specifier: ^11.36.4
+        version: 11.36.4(typescript@6.0.3)
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
@@ -2873,14 +2873,14 @@ packages:
     peerDependencies:
       '@testing-library/dom': '>=7.21.4'
 
-  '@trpc/client@11.36.2':
-    resolution: {integrity: sha512-/8GFx2nFNoCdVTuKRuFn7vahBlcxg8+zCQ7IcfzRywYt3wNo0Y+pWLSBaF6FaZN1VGCn8tmjFH/69jvbvuKQAw==}
+  '@trpc/client@11.36.4':
+    resolution: {integrity: sha512-VA9zcvHLKJHGg0VacDltINjiUyAhhK5f0nxbT1PTZdKubnN++zzGiW6w9JcnZ9ku6nith2gcODYAzCfGHavd3g==}
     peerDependencies:
-      '@trpc/server': 11.36.2
+      '@trpc/server': 11.36.4
       typescript: '>=5.7.2'
 
-  '@trpc/server@11.36.2':
-    resolution: {integrity: sha512-yMBIZpgOqOQFFojAEvBhIrQqonmc56cQ+VCGVgDHu2iHiEnqu77Yv373KHJbQv/4F25RbECQSNKjRWpcZYC71g==}
+  '@trpc/server@11.36.4':
+    resolution: {integrity: sha512-1jT1v923ouyz9lECZXdDJc9hveSDPvkfP9xx+lp/ciEtBVFtwOXHnomfK1/hToOLzxrxrVpresWnDHzcd3nvJA==}
     peerDependencies:
       '@types/aws-lambda': '*'
       '@types/express': '*'
@@ -8197,9 +8197,9 @@ snapshots:
     dependencies:
       hono: 4.13.23
 
-  '@hono/trpc-server@0.4.2(@trpc/server@11.36.2(typescript@6.0.3))(hono@4.13.23)':
+  '@hono/trpc-server@0.4.2(@trpc/server@11.36.4(typescript@6.0.3))(hono@4.13.23)':
     dependencies:
-      '@trpc/server': 11.36.2(typescript@6.0.3)
+      '@trpc/server': 11.36.4(typescript@6.0.3)
       hono: 4.13.23
 
   '@hono/zod-validator@0.9.1(hono@4.13.23)(zod@4.6.7)':
@@ -8287,12 +8287,12 @@ snapshots:
       '@aws-sdk/s3-request-presigner': 3.1184.0
       '@better-auth/api-key': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(better-auth@1.7.29(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3)))(better-call@1.4.6(zod@4.6.7))
       '@hono/node-server': 2.1.11(hono@4.13.23)
-      '@hono/trpc-server': 0.4.2(@trpc/server@11.36.2(typescript@6.0.3))(hono@4.13.23)
+      '@hono/trpc-server': 0.4.2(@trpc/server@11.36.4(typescript@6.0.3))(hono@4.13.23)
       '@hono/zod-validator': 0.9.1(hono@4.13.23)(zod@4.6.7)
       '@polar-sh/better-auth': 2.2.0(@opentelemetry/api@1.10.0)(@polar-sh/sdk@1.4.0(@opentelemetry/api@1.10.0))(@stripe/react-stripe-js@5.6.1(@stripe/stripe-js@8.11.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stripe/stripe-js@8.11.0)(better-auth@1.7.29(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3)))(react@19.3.1)(zod@4.6.7)
       '@polar-sh/sdk': 1.4.0(@opentelemetry/api@1.10.0)
       '@sentry/node': 11.23.0
-      '@trpc/server': 11.36.2(typescript@6.0.3)
+      '@trpc/server': 11.36.4(typescript@6.0.3)
       better-auth: 1.7.29(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3))
       busboy: 1.6.0
       drizzle-orm: 0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.9)(pg@8.23.1)
@@ -9385,12 +9385,12 @@ snapshots:
     dependencies:
       '@testing-library/dom': 10.4.2
 
-  '@trpc/client@11.36.2(@trpc/server@11.36.2(typescript@6.0.3))(typescript@6.0.3)':
+  '@trpc/client@11.36.4(@trpc/server@11.36.4(typescript@6.0.3))(typescript@6.0.3)':
     dependencies:
-      '@trpc/server': 11.36.2(typescript@6.0.3)
+      '@trpc/server': 11.36.4(typescript@6.0.3)
       typescript: 6.0.3
 
-  '@trpc/server@11.36.2(typescript@6.0.3)':
+  '@trpc/server@11.36.4(typescript@6.0.3)':
     dependencies:
       typescript: 6.0.3
 
