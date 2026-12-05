@@ -18,6 +18,12 @@ export default antfu(
     ],
   },
   {
+    rules: {
+      // v10 default: splits every non-trivial ternary and inline list item over several lines.
+      'antfu/reasonable-newline': 'off',
+    },
+  },
+  {
     files: ['packages/desktop/**/*.ts'],
     rules: {
       'node/prefer-global/process': 'off',
