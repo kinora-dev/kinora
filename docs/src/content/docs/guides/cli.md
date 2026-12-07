@@ -81,8 +81,7 @@ a third-party host going down. Without it, the host most failures named stands i
 
 On GitHub Actions, GitLab CI and Bitbucket Pipelines, `git` and `ci` metadata (including the repo
 URL) auto-detect from the standard `GITHUB_*` / `CI_*` / `BITBUCKET_*` env vars; the flags override
-them. Pass the flags explicitly on
-other CI providers.
+them. Pass the flags explicitly on other CI providers.
 
 ## CI example (GitHub Actions)
 

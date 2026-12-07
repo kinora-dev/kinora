@@ -227,10 +227,11 @@ jobs:
 ```
 
 Shards are grouped by the CI run (`GITHUB_RUN_ID` on GitHub Actions, `CI_PIPELINE_ID` on GitLab
-CI, `BITBUCKET_PIPELINE_UUID` on Bitbucket Pipelines), and the shard count comes from Playwright, so there is nothing to configure. Elsewhere, set
-`KINORA_GROUP_KEY` to a value shared by the shards of a run and unique per run. If a matrix runs
-the sharded suite once per leg (one per browser, say), give each leg its own `prComment.label` or
-`groupKey`, or their shards would fill the same slots.
+CI, `BITBUCKET_PIPELINE_UUID` on Bitbucket Pipelines), and the shard count comes from Playwright,
+so there is nothing to configure. Elsewhere, set `KINORA_GROUP_KEY` to a value shared by the shards
+of a run and unique per run. If a matrix runs the sharded suite once per leg (one per browser,
+say), give each leg its own `prComment.label` or `groupKey`, or their shards would fill the same
+slots.
 
 To split by duration instead of test count, plan the shards with
 [`kinora shard`](/guides/cli/#balanced-shards) and set `KINORA_SHARD=<shard>/<total>` on each
@@ -245,10 +246,10 @@ To split by duration instead of test count, plan the shards with
   `KINORA_SHARD_TIMEOUT_MINUTES`). A late shard still completes it. Until then, the run is never
   used as a regression baseline.
 - **Re-running a failed shard** (GitHub's "Re-run failed jobs", a GitLab job retry, Bitbucket's
-  "Rerun failed steps") fills that
-  shard's slot again instead of adding a run. A test that failed on the first attempt and passes
-  on the re-run is kept as flaky, so the re-run does not hide it, and the PR comment marks it
-  "passed on re-run". Re-run results are not counted again in your usage.
+  "Rerun failed steps") fills that shard's slot again instead of adding a run. A test that failed
+  on the first attempt and passes on the re-run is kept as flaky, so the re-run does not hide it,
+  and the PR comment marks it "passed on re-run". Re-run results are not counted again in your
+  usage.
 
 ### Merging blob reports
 

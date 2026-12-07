@@ -77,8 +77,8 @@ To upload them too, set `include: 'all'`. A run with no browser test uploads not
 
 With `vitest --shard=1/4`, each shard uploads on its own, and kinora assembles the shards of one CI
 run into a single run: shards are grouped by the CI run (`GITHUB_RUN_ID` on GitHub Actions,
-`CI_PIPELINE_ID` on GitLab CI, `BITBUCKET_PIPELINE_UUID` on Bitbucket Pipelines), and the shard count comes from Vitest, so there is nothing to
-configure.
+`CI_PIPELINE_ID` on GitLab CI, `BITBUCKET_PIPELINE_UUID` on Bitbucket Pipelines), and the shard
+count comes from Vitest, so there is nothing to configure.
 
 ```yaml
 - run: npx vitest run --shard=${{ matrix.shard }}

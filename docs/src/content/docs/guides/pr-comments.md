@@ -5,9 +5,9 @@ description: Post a summary comment on the GitHub or Bitbucket pull request, or 
 
 On a pull request run, kinora can post (and keep updating) a summary comment on the PR:
 pass/fail counts, tests newly failing versus the base branch, the flaky tests by name, and a link
-to the run. It works on
-GitHub pull requests, GitLab merge requests and Bitbucket Cloud pull requests, and it posts from the CI job itself, so **no
-credentials are stored in kinora**. It works the same on cloud and self-host.
+to the run. It works on GitHub pull requests, GitLab merge requests and Bitbucket Cloud pull
+requests, and it posts from the CI job itself, so **no credentials are stored in kinora**. It works
+the same on cloud and self-host.
 
 Every upload path supports it: the [reporter](/guides/reporter/), the
 [Vitest reporter](/guides/vitest/) and the [CLI](/guides/cli/).
@@ -93,12 +93,11 @@ Bitbucket yet.
 The comment lists tests **newly failing versus the PR's base branch**, then the **flaky tests**
 (passed on a retry): the newly flaky ones first, then those already flaky on the base branch, so a
 reviewer sees which tests flaked before merging. Each test links to the run, narrowed to that test,
-with its trace one click away. Long lists are capped at 15 tests. This needs the base
-branch name, which auto-detects from `GITHUB_BASE_REF` on a `pull_request` run, from the MR
-target branch on a GitLab merge request pipeline and from the PR destination branch on a Bitbucket
-pull request pipeline (or set it explicitly: reporter
-`git.baseBranch`, CLI `--git-base-branch`). kinora compares the PR run's tests against the latest
-run on the base branch to compute what regressed.
+with its trace one click away. Long lists are capped at 15 tests. This needs the base branch name,
+which auto-detects from `GITHUB_BASE_REF` on a `pull_request` run, from the MR target branch on a
+GitLab merge request pipeline and from the PR destination branch on a Bitbucket pull request
+pipeline (or set it explicitly: reporter `git.baseBranch`, CLI `--git-base-branch`). kinora
+compares the PR run's tests against the latest run on the base branch to compute what regressed.
 
 ## Slower tests
 
@@ -137,8 +136,9 @@ kinora tags its comment with a hidden marker keyed by project (and label, if set
 previous comment on the PR, and edits it in place. Re-running the job updates the same comment
 rather than adding a new one. On GitLab and Bitbucket, "its own" means a comment written by the
 account behind `GITLAB_TOKEN` / `BITBUCKET_TOKEN` (a Bitbucket access token comments as a bot
-account of its own), so keep using the same token to keep a single comment. Bitbucket shows HTML comments as text, so there the marker is a markdown line that
-renders as nothing (`[//]: # (kinora:pr:web-app)`).
+account of its own), so keep using the same token to keep a single comment. Bitbucket shows HTML
+comments as text, so there the marker is a markdown line that renders as nothing
+(`[//]: # (kinora:pr:web-app)`).
 
 ## Commit status
 
