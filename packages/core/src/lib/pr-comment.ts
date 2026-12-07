@@ -8,7 +8,8 @@ type ListedTest = RunRegression['newlyFlaky'][number]
 export type FlakyTest = ListedTest & { rerunAttempt?: number }
 
 // Post/update a single PR/MR comment from the CI job: on GitHub with the ambient GITHUB_TOKEN, on
-// GitLab with a GITLAB_TOKEN CI variable (the job token can only read merge request notes).
+// GitLab with a GITLAB_TOKEN CI variable (the job token can only read merge request notes), on
+// Bitbucket Cloud with a BITBUCKET_TOKEN pipeline variable (Pipelines has no token that can comment).
 // env + file reads are injected so this module stays node-free (safe to bundle for the web).
 
 interface PrContextBase {
@@ -36,7 +37,15 @@ export interface GitLabMrContext extends PrContextBase {
   commit?: { projectId: string, sha: string, pipelineId?: number }
 }
 
-export type PrContext = GitHubPrContext | GitLabMrContext
+export interface BitbucketPrContext extends PrContextBase {
+  provider: 'bitbucket'
+  apiUrl: string
+  workspace: string
+  repoSlug: string
+  prId: number
+}
+
+export type PrContext = GitHubPrContext | GitLabMrContext | BitbucketPrContext
 
 export type PrCommentPolicy = 'always' | 'on-failure'
 
@@ -82,7 +91,28 @@ export function resolvePrContext(
   env: Record<string, string | undefined>,
   readFile: (path: string) => string | undefined,
 ): PrContext | null {
-  return env.GITLAB_CI ? resolveGitLabContext(env) : resolveGitHubContext(env, readFile)
+  if (env.GITLAB_CI)
+    return resolveGitLabContext(env)
+  return env.BITBUCKET_BUILD_NUMBER ? resolveBitbucketContext(env) : resolveGitHubContext(env, readFile)
+}
+
+// Pull request pipelines only: BITBUCKET_PR_ID is unset on branch pipelines. A fork's pull request
+// pipeline gets no secured variables, so no token, and no comment.
+function resolveBitbucketContext(env: Record<string, string | undefined>): BitbucketPrContext | null {
+  const token = env.BITBUCKET_TOKEN
+  const prId = Number(env.BITBUCKET_PR_ID)
+  const [workspace, repoSlug] = env.BITBUCKET_REPO_FULL_NAME?.split('/') ?? []
+  if (!token || !workspace || !repoSlug || !Number.isInteger(prId) || prId <= 0)
+    return null
+  return {
+    provider: 'bitbucket',
+    token,
+    apiUrl: 'https://api.bitbucket.org/2.0',
+    workspace,
+    repoSlug,
+    prId,
+    isShard: !!env.__KINORA_IS_SHARD,
+  }
 }
 
 // Merge request pipelines only: CI_MERGE_REQUEST_IID is unset on branch pipelines.
@@ -167,19 +197,32 @@ function prNumberFrom(env: Record<string, string | undefined>, event: PrEvent | 
   return m ? Number(m[1]) : null
 }
 
-function marker(projectSlug: string, label?: string): string {
-  return `<!-- kinora:pr:${projectSlug}${label ? `:${label}` : ''} -->`
+// How the hidden markers are written. Bitbucket escapes an HTML comment and shows it as text, but
+// renders a markdown reference definition (`[//]: # (...)`) as nothing, and keeps it in the raw body.
+export type MarkerStyle = 'html' | 'markdown'
+
+function hidden(content: string, style: MarkerStyle): string {
+  // A parenthesis would end the reference definition's title early.
+  return style === 'markdown' ? `[//]: # (${content.replace(/[()]/g, '')})` : `<!-- ${content} -->`
+}
+
+function unhide(line: string | undefined): string | undefined {
+  return line?.match(/^<!-- (.+) -->$/)?.[1] ?? line?.match(/^\[\/\/\]: # \((.+)\)$/)?.[1]
+}
+
+function marker(projectSlug: string, label: string | undefined, style: MarkerStyle): string {
+  return hidden(`kinora:pr:${projectSlug}${label ? `:${label}` : ''}`, style)
 }
 
 // Shards landed so far for a run, on the line right above the marker.
-function progressMarker(runId: string, landed: number): string {
-  return `<!-- kinora:shards:${runId}:${landed} -->`
+function progressMarker(runId: string, landed: number, style: MarkerStyle): string {
+  return hidden(`kinora:shards:${runId}:${landed}`, style)
 }
 
 // Shards land in any order and their uploads race: a shard whose view of the run is older than
 // the comment's (fewer shards landed, same run) must leave it alone. A new run always replaces it.
 function isStale(existingBody: string, shards: PrCommentInput['shards']): boolean {
-  const m = existingBody.trimEnd().split('\n').at(-2)?.match(/^<!-- kinora:shards:(.+):(\d+) -->$/)
+  const m = unhide(existingBody.trimEnd().split('\n').at(-2))?.match(/^kinora:shards:(.+):(\d+)$/)
   return !!m && !!shards && m[1] === shards.runId && Number(m[2]) > shards.landed
 }
 
@@ -211,7 +254,7 @@ function pushTests<T extends ListedTest>(lines: string[], heading: string, tests
     lines.push(`- …and ${tests.length - MAX_LISTED} more`)
 }
 
-export function buildPrCommentBody(input: PrCommentInput): string {
+export function buildPrCommentBody(input: PrCommentInput, markerStyle: MarkerStyle = 'html'): string {
   const { counts, shards } = input
   const partial = shards && shards.landed < shards.total ? shards : undefined
   // A run missing shards is never compared: its baseline diff would count the missing tests.
@@ -276,13 +319,14 @@ export function buildPrCommentBody(input: PrCommentInput): string {
 
   lines.push('')
   if (shards)
-    lines.push(progressMarker(shards.runId, shards.landed))
-  lines.push(marker(input.projectSlug, input.label))
+    lines.push(progressMarker(shards.runId, shards.landed, markerStyle))
+  lines.push(marker(input.projectSlug, input.label, markerStyle))
   return lines.join('\n')
 }
 
 interface GhComment { id: number, body?: string, user?: { type?: string } }
 interface GlNote { id: number, body?: string, system?: boolean, author?: { id?: number } }
+interface BbComment { id: number, deleted?: boolean, inline?: unknown, content?: { raw?: string }, user?: { type?: string, uuid?: string } }
 
 type UpsertOutcome = 'created' | 'updated' | 'skipped'
 
@@ -300,12 +344,18 @@ export async function postPrComment(
   // newlyFailing entries always have an unexpected head status, so counts.unexpected===0 covers them.
   const create = !(policy === 'on-failure' && input.counts.unexpected === 0)
 
-  const body = buildPrCommentBody(input)
-  const mark = marker(input.projectSlug, input.label)
+  const style: MarkerStyle = ctx.provider === 'bitbucket' ? 'markdown' : 'html'
+  const body = buildPrCommentBody(input, style)
+  const mark = marker(input.projectSlug, input.label, style)
   const keep = (existing: string): boolean => isStale(existing, input.shards)
-  return ctx.provider === 'gitlab'
-    ? upsertGitLabNote(ctx, body, mark, create, keep, fetchImpl)
-    : upsertGitHubComment(ctx, body, mark, create, keep, fetchImpl)
+  switch (ctx.provider) {
+    case 'gitlab':
+      return upsertGitLabNote(ctx, body, mark, create, keep, fetchImpl)
+    case 'bitbucket':
+      return upsertBitbucketComment(ctx, body, mark, create, keep, fetchImpl)
+    default:
+      return upsertGitHubComment(ctx, body, mark, create, keep, fetchImpl)
+  }
 }
 
 // A fork PR's GITHUB_TOKEN is read-only, so writes 403 -> treated as skipped, not an error.
@@ -384,5 +434,53 @@ async function upsertGitLabNote(ctx: GitLabMrContext, body: string, mark: string
   const res = await fetchImpl(target.url, { method: target.method, headers, body: JSON.stringify({ body }) })
   if (!res.ok)
     throw new Error(`gitlab: ${target.outcome} note failed (${res.status})`)
+  return target.outcome
+}
+
+// A repository, project or workspace access token is a bearer token; an Atlassian API token goes
+// with its account email as `email:token`, in Basic auth.
+function bitbucketAuthorization(token: string): string {
+  return token.includes(':') ? `Basic ${btoa(token)}` : `Bearer ${token}`
+}
+
+// BITBUCKET_TOKEN is set on purpose, like GITLAB_TOKEN: every failure throws.
+async function upsertBitbucketComment(ctx: BitbucketPrContext, body: string, mark: string, create: boolean, keep: (existing: string) => boolean, fetchImpl: typeof globalThis.fetch): Promise<UpsertOutcome> {
+  const headers = { 'authorization': bitbucketAuthorization(ctx.token), 'accept': 'application/json', 'content-type': 'application/json' }
+  const base = `${ctx.apiUrl}/repositories/${encodeURIComponent(ctx.workspace)}/${encodeURIComponent(ctx.repoSlug)}/pullrequests/${ctx.prId}`
+
+  // "Our own comment" is one written by the token's account, so a person's comment quoting the
+  // marker is never hijacked. An access token comments as a bot account of its own (`app_user`),
+  // and Bitbucket keeps it from reading /user; an API token comments as its person, found there.
+  let ours: (c: BbComment) => boolean = c => c.user?.type === 'app_user'
+  if (ctx.token.includes(':')) {
+    const meRes = await fetchImpl(`${ctx.apiUrl}/user`, { headers })
+    if (!meRes.ok)
+      throw new Error(`bitbucket: token lookup failed (${meRes.status})`)
+    const { uuid } = (await meRes.json()) as { uuid?: string }
+    ours = c => uuid != null && c.user?.uuid === uuid
+  }
+
+  // Pages link to the next one; inline comments are review threads on a line, never ours.
+  let existing: BbComment | undefined
+  let url: string | undefined = `${base}/comments?pagelen=100`
+  while (url && !existing) {
+    const listRes: Response = await fetchImpl(url, { headers })
+    if (!listRes.ok)
+      throw new Error(`bitbucket: list comments failed (${listRes.status})`)
+    const page = (await listRes.json()) as { values?: BbComment[], next?: string }
+    existing = page.values?.find(c => !c.deleted && !c.inline && ours(c) && !!c.content?.raw && c.content.raw.trimEnd().endsWith(mark))
+    url = page.next
+  }
+
+  const raw = existing?.content?.raw
+  if ((!existing && !create) || (raw && keep(raw)))
+    return 'skipped'
+  const target = existing
+    ? { url: `${base}/comments/${existing.id}`, method: 'PUT' as const, outcome: 'updated' as const }
+    : { url: `${base}/comments`, method: 'POST' as const, outcome: 'created' as const }
+
+  const res = await fetchImpl(target.url, { method: target.method, headers, body: JSON.stringify({ content: { raw: body } }) })
+  if (!res.ok)
+    throw new Error(`bitbucket: ${target.outcome} comment failed (${res.status})`)
   return target.outcome
 }

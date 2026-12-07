@@ -61,17 +61,18 @@ server with `KINORA_URL` - see [Self-hosting](/self-hosting/).
 | `project` | `{ slug: string, name?: string }` | required | Target project. `name` defaults to `slug`. |
 | `url` | `string` | env `KINORA_URL`, then cloud | kinora server base URL. Set for self-host. |
 | `token` | `string` | env `KINORA_TOKEN` | Project API token. Prefer the env var. |
-| `git` | `{ sha?, branch?, baseBranch?, repoUrl? }` | auto on GitHub Actions / GitLab CI | Git metadata. `repoUrl` links a sha to its commit; `baseBranch` powers "regression vs base" in the PR comment. |
-| `ci` | `{ provider?, runUrl?, runNumber? }` | auto on GitHub Actions / GitLab CI | CI metadata for the run. |
-| `prComment` | `boolean \| { label?, policy? }` | off | Post/update a summary comment on the GitHub PR or GitLab MR. See [PR comments](/guides/pr-comments/). |
+| `git` | `{ sha?, branch?, baseBranch?, repoUrl? }` | auto on GitHub Actions / GitLab CI / Bitbucket Pipelines | Git metadata. `repoUrl` links a sha to its commit; `baseBranch` powers "regression vs base" in the PR comment. |
+| `ci` | `{ provider?, runUrl?, runNumber? }` | auto on GitHub Actions / GitLab CI / Bitbucket Pipelines | CI metadata for the run. |
+| `prComment` | `boolean \| { label?, policy? }` | off | Post/update a summary comment on the GitHub PR, GitLab MR or Bitbucket Cloud PR. See [PR comments](/guides/pr-comments/). |
 | `prStatus` | `boolean \| { label? }` | off | Set a `kinora / <project>` commit status on the GitHub PR or GitLab MR pipeline, red only for tests newly failing vs the base branch. See [Commit status](/guides/pr-comments/#commit-status). |
 | `uploadAttachments` | `('trace' \| 'snapshot' \| 'video' \| 'screenshot')[]` | `['trace', 'snapshot']` | Which attachment kinds to upload. `'snapshot'` is the images behind [screenshot comparisons](#screenshot-comparisons). Add `'video'` / `'screenshot'` when you run without traces. |
 | `groupKey` | `string \| false` | env `KINORA_GROUP_KEY`, then the CI run | Groups the uploads of every shard of a CI run into one run. `false` uploads each shard as its own run. See [Sharded runs](#sharded-runs). |
 
-On GitHub Actions and GitLab CI, `git` and `ci` are filled from the standard `GITHUB_*` / `CI_*`
-env vars (including the repo URL, so shas link to their commit in the dashboard). On a GitLab merge
-request pipeline, the branch is the MR source branch and the base branch its target. Pass them
-explicitly on other CI providers.
+On GitHub Actions, GitLab CI and Bitbucket Pipelines, `git` and `ci` are filled from the standard
+`GITHUB_*` / `CI_*` / `BITBUCKET_*` env vars (including the repo URL, so shas link to their commit
+in the dashboard). On a GitLab merge request pipeline, the branch is the MR source branch and the
+base branch its target; on a Bitbucket pull request pipeline, the base branch is the PR's
+destination branch. Pass them explicitly on other CI providers.
 
 ## Screenshot comparisons
 
@@ -195,6 +196,17 @@ e2e:
     - npx playwright test # KINORA_TOKEN is a masked CI/CD variable
 ```
 
+## CI example (Bitbucket Pipelines)
+
+```yaml
+pipelines:
+  pull-requests:
+    '**':
+      - step:
+          script:
+            - npx playwright test # KINORA_TOKEN is a secured repository variable
+```
+
 ## Sharded runs
 
 With `--shard`, each shard can upload on its own: kinora assembles the shards of one CI run into a
@@ -215,7 +227,7 @@ jobs:
 ```
 
 Shards are grouped by the CI run (`GITHUB_RUN_ID` on GitHub Actions, `CI_PIPELINE_ID` on GitLab
-CI), and the shard count comes from Playwright, so there is nothing to configure. Elsewhere, set
+CI, `BITBUCKET_PIPELINE_UUID` on Bitbucket Pipelines), and the shard count comes from Playwright, so there is nothing to configure. Elsewhere, set
 `KINORA_GROUP_KEY` to a value shared by the shards of a run and unique per run. If a matrix runs
 the sharded suite once per leg (one per browser, say), give each leg its own `prComment.label` or
 `groupKey`, or their shards would fill the same slots.
@@ -232,7 +244,8 @@ To split by duration instead of test count, plan the shards with
   closed as "Incomplete · 3 of 4 shards", and alerts fire then (self-host: set the delay with
   `KINORA_SHARD_TIMEOUT_MINUTES`). A late shard still completes it. Until then, the run is never
   used as a regression baseline.
-- **Re-running a failed shard** (GitHub's "Re-run failed jobs", a GitLab job retry) fills that
+- **Re-running a failed shard** (GitHub's "Re-run failed jobs", a GitLab job retry, Bitbucket's
+  "Rerun failed steps") fills that
   shard's slot again instead of adding a run. A test that failed on the first attempt and passes
   on the re-run is kept as flaky, so the re-run does not hide it, and the PR comment marks it
   "passed on re-run". Re-run results are not counted again in your usage.

@@ -30,6 +30,20 @@ function detectGitLab(env: Env): CiEnv {
   }
 }
 
+// BITBUCKET_BUILD_NUMBER is set on every Bitbucket Pipelines build. A pull request pipeline also
+// sets BITBUCKET_BRANCH (the source branch) and the destination branch, its baseline.
+function detectBitbucket(env: Env): CiEnv {
+  const repoUrl = env.BITBUCKET_REPO_FULL_NAME ? `https://bitbucket.org/${env.BITBUCKET_REPO_FULL_NAME}` : undefined
+  const git = gitOf({
+    sha: env.BITBUCKET_COMMIT || undefined,
+    branch: env.BITBUCKET_BRANCH || undefined,
+    baseBranch: env.BITBUCKET_PR_DESTINATION_BRANCH || undefined,
+    repoUrl,
+  })
+  const runUrl = repoUrl ? `${repoUrl}/pipelines/results/${env.BITBUCKET_BUILD_NUMBER}` : undefined
+  return { git, ci: { provider: 'bitbucket', runUrl, runNumber: env.BITBUCKET_BUILD_NUMBER } }
+}
+
 function detectGitHub(env: Env): CiEnv {
   const repoUrl = env.GITHUB_SERVER_URL && env.GITHUB_REPOSITORY
     ? `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}`
@@ -48,5 +62,7 @@ function detectGitHub(env: Env): CiEnv {
 }
 
 export function detectCiEnv(env: Env): CiEnv {
-  return env.GITLAB_CI ? detectGitLab(env) : detectGitHub(env)
+  if (env.GITLAB_CI)
+    return detectGitLab(env)
+  return env.BITBUCKET_BUILD_NUMBER ? detectBitbucket(env) : detectGitHub(env)
 }

@@ -17,15 +17,16 @@ export interface KinoraReporterOptions {
   ci?: CiMeta
   /**
    * Post/update a summary comment on the GitHub PR (uses the job's GITHUB_TOKEN; needs
-   * `permissions: pull-requests: write`) or the GitLab MR (needs a GITLAB_TOKEN CI variable with
-   * the `api` scope). `label` distinguishes matrix legs sharing one PR.
+   * `permissions: pull-requests: write`), the GitLab MR (needs a GITLAB_TOKEN CI variable with
+   * the `api` scope) or the Bitbucket Cloud PR (needs a BITBUCKET_TOKEN pipeline variable with
+   * pull requests: write). `label` distinguishes matrix legs sharing one PR.
    */
   prComment?: PrCommentOption
   /**
    * Set a `kinora / <project>` commit status on the GitHub PR (needs `permissions: statuses: write`)
    * or the GitLab MR pipeline (GITLAB_TOKEN with the Developer role): red only for tests newly
    * failing vs the base branch, so branch protection or "Pipelines must succeed" can require it.
-   * `label` distinguishes matrix legs, defaulting to the `prComment` one.
+   * Not on Bitbucket yet. `label` distinguishes matrix legs, defaulting to the `prComment` one.
    */
   prStatus?: PrStatusOption
   /**
@@ -38,7 +39,7 @@ export interface KinoraReporterOptions {
   /**
    * Sharded runs (`--shard`): the uploads of every shard of one CI run are assembled into a single
    * kinora run. Shards are grouped by this key, defaulting to env KINORA_GROUP_KEY, then the CI run
-   * (GITHUB_RUN_ID / CI_PIPELINE_ID). `false` uploads each shard as its own run.
+   * (GITHUB_RUN_ID / CI_PIPELINE_ID / BITBUCKET_PIPELINE_UUID). `false` uploads each shard as its own run.
    */
   groupKey?: string | false
 }

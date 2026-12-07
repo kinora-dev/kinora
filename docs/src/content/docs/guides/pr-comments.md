@@ -1,12 +1,12 @@
 ---
 title: PR comments
-description: Post a summary comment on the GitHub pull request or GitLab merge request straight from CI.
+description: Post a summary comment on the GitHub or Bitbucket pull request, or the GitLab merge request, straight from CI.
 ---
 
 On a pull request run, kinora can post (and keep updating) a summary comment on the PR:
 pass/fail counts, tests newly failing versus the base branch, the flaky tests by name, and a link
 to the run. It works on
-GitHub pull requests and GitLab merge requests, and it posts from the CI job itself, so **no
+GitHub pull requests, GitLab merge requests and Bitbucket Cloud pull requests, and it posts from the CI job itself, so **no
 credentials are stored in kinora**. It works the same on cloud and self-host.
 
 Every upload path supports it: the [reporter](/guides/reporter/), the
@@ -65,14 +65,38 @@ e2e:
 
 Self-managed instances work as is: the API URL comes from `CI_API_V4_URL`.
 
+## Bitbucket: required token
+
+Bitbucket Pipelines has no built-in token that can comment on a pull request, so the comment needs
+a token of its own. Create a **repository access token** (or a project or workspace one) with the
+**Pull requests: Write** permission, then add it as a **secured** repository variable named
+`BITBUCKET_TOKEN`. The comment is posted by the token's own bot account, under the token's name.
+An Atlassian API token works too, posting as its person: give it the `write:pullrequest:bitbucket`
+and `read:user:bitbucket` scopes, and set `BITBUCKET_TOKEN` to `<account email>:<api token>`.
+
+The step must run in a **pull request pipeline**, which is where Bitbucket provides the PR id:
+
+```yaml
+pipelines:
+  pull-requests:
+    '**':
+      - step:
+          script:
+            - npx playwright test # KINORA_TOKEN and BITBUCKET_TOKEN are secured variables
+```
+
+Only Bitbucket Cloud is supported, not Data Center. The commit status below is not set on
+Bitbucket yet.
+
 ## Regression vs the base branch
 
 The comment lists tests **newly failing versus the PR's base branch**, then the **flaky tests**
 (passed on a retry): the newly flaky ones first, then those already flaky on the base branch, so a
 reviewer sees which tests flaked before merging. Each test links to the run, narrowed to that test,
 with its trace one click away. Long lists are capped at 15 tests. This needs the base
-branch name, which auto-detects from `GITHUB_BASE_REF` on a `pull_request` run and from the MR
-target branch on a GitLab merge request pipeline (or set it explicitly: reporter
+branch name, which auto-detects from `GITHUB_BASE_REF` on a `pull_request` run, from the MR
+target branch on a GitLab merge request pipeline and from the PR destination branch on a Bitbucket
+pull request pipeline (or set it explicitly: reporter
 `git.baseBranch`, CLI `--git-base-branch`). kinora compares the PR run's tests against the latest
 run on the base branch to compute what regressed.
 
@@ -91,7 +115,12 @@ Slower tests are informational: they never turn the comment or the commit status
   the comment can't be posted there and is silently skipped.
 - **Fork MRs on GitLab** run in the fork, where `GITLAB_TOKEN` isn't defined, so nothing is
   posted.
-- **A rejected `GITLAB_TOKEN`** (expired, wrong scope) logs a warning and never fails the upload.
+- **Fork PRs on Bitbucket** get no secured variables, so `BITBUCKET_TOKEN` is missing and nothing
+  is posted.
+- **A rejected `GITLAB_TOKEN` or `BITBUCKET_TOKEN`** (expired, wrong scope) logs a warning and
+  never fails the upload.
+- **Bitbucket comments can be resolved.** A workspace that requires every comment to be resolved
+  before merging (through a merge check app) counts the kinora comment too: resolve it once read.
 - **Sharded runs**: when shards upload on their own, each shard updates the one comment with the
   shards landed so far ("2 of 4 shards landed"), until the last one shows the whole run. A test
   that only passed on a re-run of its shard is marked "passed on re-run". With `merge-reports`
@@ -106,8 +135,10 @@ Slower tests are informational: they never turn the comment or the commit status
 
 kinora tags its comment with a hidden marker keyed by project (and label, if set), finds its own
 previous comment on the PR, and edits it in place. Re-running the job updates the same comment
-rather than adding a new one. On GitLab, "its own" means a note written by the user behind
-`GITLAB_TOKEN`, so keep using the same token to keep a single comment.
+rather than adding a new one. On GitLab and Bitbucket, "its own" means a comment written by the
+account behind `GITLAB_TOKEN` / `BITBUCKET_TOKEN` (a Bitbucket access token comments as a bot
+account of its own), so keep using the same token to keep a single comment. Bitbucket shows HTML comments as text, so there the marker is a markdown line that
+renders as nothing (`[//]: # (kinora:pr:web-app)`).
 
 ## Commit status
 

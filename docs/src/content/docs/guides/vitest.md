@@ -58,10 +58,10 @@ server with `KINORA_URL`.
 | `token` | `string` | env `KINORA_TOKEN` | Project API token. Prefer the env var. |
 | `include` | `'browser' \| 'all'` | `'browser'` | Which tests to upload. See [Node tests](#node-tests). |
 | `uploadAttachments` | `('trace' \| 'snapshot' \| 'video' \| 'screenshot')[]` | `['trace', 'snapshot']` | Which attachment kinds to upload. Add `'screenshot'` for Vitest's failure screenshots. |
-| `git` | `{ sha?, branch?, baseBranch?, repoUrl? }` | auto on GitHub Actions / GitLab CI | Git metadata. |
-| `ci` | `{ provider?, runUrl?, runNumber? }` | auto on GitHub Actions / GitLab CI | CI metadata for the run. |
+| `git` | `{ sha?, branch?, baseBranch?, repoUrl? }` | auto on GitHub Actions / GitLab CI / Bitbucket Pipelines | Git metadata. |
+| `ci` | `{ provider?, runUrl?, runNumber? }` | auto on GitHub Actions / GitLab CI / Bitbucket Pipelines | CI metadata for the run. |
 | `groupKey` | `string \| false` | env `KINORA_GROUP_KEY`, then the CI run | Groups the uploads of every shard of a CI run into one run. `false` uploads each shard as its own run. See [Sharded runs](#sharded-runs). |
-| `prComment` | `boolean \| { label?, policy? }` | off | Post/update a summary comment on the GitHub PR or GitLab MR. See [PR comments](/guides/pr-comments/). |
+| `prComment` | `boolean \| { label?, policy? }` | off | Post/update a summary comment on the GitHub PR, GitLab MR or Bitbucket Cloud PR. See [PR comments](/guides/pr-comments/). |
 | `prStatus` | `boolean \| { label? }` | off | Set a `kinora / <project>` commit status on the GitHub PR or GitLab MR pipeline, red only for tests newly failing vs the base branch. See [Commit status](/guides/pr-comments/#commit-status). |
 
 ## Node tests
@@ -77,7 +77,7 @@ To upload them too, set `include: 'all'`. A run with no browser test uploads not
 
 With `vitest --shard=1/4`, each shard uploads on its own, and kinora assembles the shards of one CI
 run into a single run: shards are grouped by the CI run (`GITHUB_RUN_ID` on GitHub Actions,
-`CI_PIPELINE_ID` on GitLab CI), and the shard count comes from Vitest, so there is nothing to
+`CI_PIPELINE_ID` on GitLab CI, `BITBUCKET_PIPELINE_UUID` on Bitbucket Pipelines), and the shard count comes from Vitest, so there is nothing to
 configure.
 
 ```yaml
