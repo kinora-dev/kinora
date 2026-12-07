@@ -20,6 +20,15 @@ const glEnv = {
   CI_PIPELINE_IID: '12',
 }
 
+const bbEnv: Record<string, string | undefined> = {
+  BITBUCKET_BUILD_NUMBER: '77',
+  BITBUCKET_COMMIT: 'fed987',
+  BITBUCKET_BRANCH: 'main',
+  BITBUCKET_REPO_FULL_NAME: 'acme/app',
+  BITBUCKET_WORKSPACE: 'acme',
+  BITBUCKET_REPO_SLUG: 'app',
+}
+
 describe('detectCiEnv', () => {
   it('returns nothing outside CI', () => {
     expect(detectCiEnv({})).toEqual({ git: undefined })
@@ -70,5 +79,26 @@ describe('detectCiEnv', () => {
 
   it('picks GitLab over stray GITHUB_* vars', () => {
     expect(detectCiEnv({ ...ghEnv, ...glEnv }).ci?.provider).toBe('gitlab')
+  })
+
+  it('reads git + ci from a Bitbucket branch pipeline', () => {
+    expect(detectCiEnv(bbEnv)).toEqual({
+      git: { sha: 'fed987', branch: 'main', baseBranch: undefined, repoUrl: 'https://bitbucket.org/acme/app' },
+      ci: { provider: 'bitbucket', runUrl: 'https://bitbucket.org/acme/app/pipelines/results/77', runNumber: '77' },
+    })
+  })
+
+  it('reads the source and destination branches on a Bitbucket pull request pipeline', () => {
+    const { git } = detectCiEnv({ ...bbEnv, BITBUCKET_BRANCH: 'feat/login', BITBUCKET_PR_ID: '5', BITBUCKET_PR_DESTINATION_BRANCH: 'main' })
+    expect(git).toMatchObject({ sha: 'fed987', branch: 'feat/login', baseBranch: 'main' })
+  })
+
+  it('reads a Bitbucket tag pipeline, which has no branch', () => {
+    const { git } = detectCiEnv({ ...bbEnv, BITBUCKET_BRANCH: undefined, BITBUCKET_TAG: 'v1.2.0' })
+    expect(git).toMatchObject({ sha: 'fed987', branch: undefined, repoUrl: 'https://bitbucket.org/acme/app' })
+  })
+
+  it('picks Bitbucket over stray GITHUB_* vars', () => {
+    expect(detectCiEnv({ ...ghEnv, ...bbEnv }).ci?.provider).toBe('bitbucket')
   })
 })

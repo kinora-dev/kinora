@@ -59,7 +59,7 @@ npx @kinora/cli import ./reports --project web-app --token <project-token> --con
 --ci-run-url <url>
 --ci-run-number <n>
 --git-base-branch <b> PR base branch (auto-detected in CI); powers "regression vs base"
---pr-comment          post/update a summary on the GitHub PR or GitLab MR (see PR comments guide)
+--pr-comment          post/update a summary on the GitHub PR, GitLab MR or Bitbucket PR (see PR comments guide)
 --pr-status           set a kinora commit status on the GitHub PR or GitLab MR, red only for new failures
 --pr-label <label>    distinguish matrix legs that share one PR
 --pr-policy <policy>  always (default) | on-failure (no new comment on green runs)
@@ -79,8 +79,9 @@ A JSON report does not carry the `baseURL` of your Playwright projects. Pass it 
 so kinora tells an [environment incident](/guides/environment-incidents/) on your app's host from
 a third-party host going down. Without it, the host most failures named stands in for it.
 
-On GitHub Actions and GitLab CI, `git` and `ci` metadata (including the repo URL) auto-detect from
-the standard `GITHUB_*` / `CI_*` env vars; the flags override them. Pass the flags explicitly on
+On GitHub Actions, GitLab CI and Bitbucket Pipelines, `git` and `ci` metadata (including the repo
+URL) auto-detect from the standard `GITHUB_*` / `CI_*` / `BITBUCKET_*` env vars; the flags override
+them. Pass the flags explicitly on
 other CI providers.
 
 ## CI example (GitHub Actions)
@@ -103,6 +104,17 @@ e2e:
   after_script:
     # KINORA_TOKEN is a masked CI/CD variable; git + ci metadata auto-detect from CI_*
     - npx @kinora/cli upload results.json --project web-app
+```
+
+## CI example (Bitbucket Pipelines)
+
+```yaml
+- step:
+    script:
+      - PLAYWRIGHT_JSON_OUTPUT_NAME=results.json npx playwright test --reporter=json
+    after-script:
+      # KINORA_TOKEN is a secured repository variable; git + ci metadata auto-detect from BITBUCKET_*
+      - npx @kinora/cli upload results.json --project web-app
 ```
 
 For posting a summary on the pull request, see [PR comments](/guides/pr-comments/).

@@ -50,21 +50,33 @@ export interface ShardGroup {
 }
 
 // Identity of a CI run shared by all its shards, never by an attempt: a re-run of a failed shard
-// keeps GITHUB_RUN_ID / CI_PIPELINE_ID, so it fills its slot in the same kinora run. `leg` tells
-// apart matrix legs of one CI run that each shard the suite (otherwise their shard 1 would collide).
+// keeps GITHUB_RUN_ID / CI_PIPELINE_ID / BITBUCKET_PIPELINE_UUID, so it fills its slot in the same
+// kinora run. `leg` tells apart matrix legs of one CI run that each shard the suite (otherwise
+// their shard 1 would collide).
 export function resolveShardGroup(
   env: Record<string, string | undefined>,
   opts: { groupKey?: string, leg?: string } = {},
 ): ShardGroup | undefined {
   const base = opts.groupKey
     ?? env.KINORA_GROUP_KEY
-    ?? (env.GITHUB_RUN_ID ? `gh-${env.GITHUB_RUN_ID}` : env.CI_PIPELINE_ID ? `gl-${env.CI_PIPELINE_ID}` : undefined)
+    ?? ciGroupKey(env)
   if (!base)
     return undefined
-  // GitLab has no attempt counter, but a retried job gets a new, higher job id.
-  const attempt = Number(env.KINORA_ATTEMPT ?? env.GITHUB_RUN_ATTEMPT ?? env.CI_JOB_ID ?? 1)
+  // GitLab has no attempt counter, but a retried job gets a new, higher job id. Bitbucket counts the
+  // runs of a step, re-runs of a failed step included.
+  const attempt = Number(env.KINORA_ATTEMPT ?? env.GITHUB_RUN_ATTEMPT ?? env.CI_JOB_ID ?? env.BITBUCKET_STEP_RUN_NUMBER ?? 1)
   return {
     groupKey: opts.leg ? `${base}:${opts.leg}` : base,
     attempt: Number.isSafeInteger(attempt) && attempt >= 1 ? attempt : 1,
   }
+}
+
+function ciGroupKey(env: Record<string, string | undefined>): string | undefined {
+  if (env.GITHUB_RUN_ID)
+    return `gh-${env.GITHUB_RUN_ID}`
+  if (env.CI_PIPELINE_ID)
+    return `gl-${env.CI_PIPELINE_ID}`
+  // A UUID in braces: {8c1f...}.
+  const bitbucket = env.BITBUCKET_PIPELINE_UUID?.replace(/[{}]/g, '')
+  return bitbucket ? `bb-${bitbucket}` : undefined
 }

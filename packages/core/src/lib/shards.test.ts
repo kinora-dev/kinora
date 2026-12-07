@@ -61,6 +61,11 @@ describe('resolveShardGroup', () => {
     expect(resolveShardGroup({ CI_PIPELINE_ID: '7', CI_JOB_ID: '1001' })).toEqual({ groupKey: 'gl-7', attempt: 1001 })
   })
 
+  it('keys a Bitbucket pipeline by its uuid and takes the attempt from the step run number', () => {
+    expect(resolveShardGroup({ BITBUCKET_PIPELINE_UUID: '{8c1f-42}', BITBUCKET_STEP_RUN_NUMBER: '2' })).toEqual({ groupKey: 'bb-8c1f-42', attempt: 2 })
+    expect(resolveShardGroup({ BITBUCKET_PIPELINE_UUID: '{8c1f-42}' })?.attempt).toBe(1)
+  })
+
   it('prefers the explicit key, then KINORA_GROUP_KEY, and appends the matrix leg', () => {
     const env = { KINORA_GROUP_KEY: 'from-env', GITHUB_RUN_ID: '42' }
     expect(resolveShardGroup(env, { groupKey: 'mine', leg: 'firefox' })?.groupKey).toBe('mine:firefox')

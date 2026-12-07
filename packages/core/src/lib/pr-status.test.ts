@@ -71,6 +71,13 @@ describe('postPrStatus', () => {
     expect(await postPrStatus(ctx, input, asFetch(vi.fn().mockResolvedValueOnce({ ok: false, status: 403 })))).toBe('skipped')
   })
 
+  it('skips a Bitbucket pull request, which has no status yet', async () => {
+    const none = vi.fn()
+    const bb = { provider: 'bitbucket' as const, token: 't', apiUrl: 'https://api.bitbucket.org/2.0', workspace: 'a', repoSlug: 'r', prId: 1, isShard: false }
+    expect(await postPrStatus(bb, input, asFetch(none))).toBe('skipped')
+    expect(none).not.toHaveBeenCalled()
+  })
+
   it('throws on any other API error', async () => {
     await expect(postPrStatus(ctx, input, asFetch(vi.fn().mockResolvedValueOnce({ ok: false, status: 500 })))).rejects.toThrow('500')
   })

@@ -48,16 +48,19 @@ Options:
   --ci-provider <name>
   --ci-run-url <url>
   --ci-run-number <n>
-  (In GitHub Actions and GitLab CI, git + ci metadata auto-detect from the env; flags override.)
-  --pr-comment          Post/update a summary on the GitHub PR (needs GITHUB_TOKEN + pull-requests: write)
-                        or the GitLab MR (needs a GITLAB_TOKEN variable with the api scope)
+  (In GitHub Actions, GitLab CI and Bitbucket Pipelines, git + ci metadata auto-detect from the env;
+  flags override.)
+  --pr-comment          Post/update a summary on the GitHub PR (needs GITHUB_TOKEN + pull-requests: write),
+                        the GitLab MR (needs a GITLAB_TOKEN variable with the api scope) or the Bitbucket
+                        Cloud PR (needs a BITBUCKET_TOKEN variable with pull requests: write)
   --pr-status           Set a "kinora / <project>" commit status on the GitHub PR (needs GITHUB_TOKEN +
                         statuses: write) or the GitLab MR pipeline (GITLAB_TOKEN, Developer role):
-                        red only for tests newly failing vs the base branch
+                        red only for tests newly failing vs the base branch. Not on Bitbucket yet
   --pr-label <label>    Distinguish matrix legs that share one PR
   --pr-policy <policy>  always (default) | on-failure (no new comment on green runs)
   --group-key <key>     Sharded report (--shard): the run its shards are assembled into
-                        (default: env KINORA_GROUP_KEY, then GITHUB_RUN_ID / CI_PIPELINE_ID)
+                        (default: env KINORA_GROUP_KEY, then GITHUB_RUN_ID / CI_PIPELINE_ID /
+                        BITBUCKET_PIPELINE_UUID)
   --no-group            Upload a sharded report as a run of its own
   (A shard run with --test-list records no shard: set KINORA_SHARD=<i>/<n> so it is grouped.)
   --base-url <url>      The app's baseURL, repeatable (one per Playwright project), or env
@@ -296,7 +299,8 @@ async function main(): Promise<void> {
   if (res.incident)
     console.warn(`warning: environment incident, not counted: ${res.incident.reason}`)
 
-  // Best-effort PR/MR comment and commit status (GitHub: the job's GITHUB_TOKEN; GitLab: GITLAB_TOKEN).
+  // Best-effort PR/MR comment and commit status (GitHub: the job's GITHUB_TOKEN; GitLab: GITLAB_TOKEN;
+  // Bitbucket: BITBUCKET_TOKEN, comment only).
   // Never fails the upload. A grouped shard updates the PR with the shards landed so far; a server
   // that predates grouping sends no progress, and that shard is then a partial run that must not post.
   if ((prOptions.comment || prOptions.status) && !(res.grouped && !res.shardProgress)) {

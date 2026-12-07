@@ -79,6 +79,10 @@ export async function postPrStatus(
 ): Promise<PrStatusOutcome> {
   if (ctx.isShard)
     return 'skipped'
+  // Not on Bitbucket yet: its build statuses need a token with repository write access, which the
+  // PR comment does not.
+  if (ctx.provider === 'bitbucket')
+    return 'skipped'
   const next = buildPrStatus(input)
   return ctx.provider === 'gitlab'
     ? postGitLabStatus(ctx, next, input, fetchImpl)

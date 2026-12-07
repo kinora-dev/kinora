@@ -35,7 +35,9 @@ const GH_VARS = ['GITHUB_ACTIONS', 'GITHUB_SHA', 'GITHUB_REF_NAME', 'GITHUB_HEAD
 
 const GL_VARS = ['GITLAB_CI', 'CI_COMMIT_SHA', 'CI_COMMIT_REF_NAME', 'CI_PROJECT_URL', 'CI_PIPELINE_URL', 'CI_PIPELINE_IID', 'CI_MERGE_REQUEST_SOURCE_BRANCH_NAME', 'CI_MERGE_REQUEST_TARGET_BRANCH_NAME']
 
-const SHARD_VARS = ['KINORA_GROUP_KEY', 'KINORA_ATTEMPT', 'GITHUB_RUN_ATTEMPT', 'CI_PIPELINE_ID', 'CI_JOB_ID', 'KINORA_SHARD']
+const BB_VARS = ['BITBUCKET_BUILD_NUMBER', 'BITBUCKET_COMMIT', 'BITBUCKET_BRANCH', 'BITBUCKET_REPO_FULL_NAME', 'BITBUCKET_PR_ID', 'BITBUCKET_PR_DESTINATION_BRANCH', 'BITBUCKET_TOKEN']
+
+const SHARD_VARS = ['KINORA_GROUP_KEY', 'KINORA_ATTEMPT', 'GITHUB_RUN_ATTEMPT', 'CI_PIPELINE_ID', 'CI_JOB_ID', 'BITBUCKET_PIPELINE_UUID', 'BITBUCKET_STEP_RUN_NUMBER', 'KINORA_SHARD']
 
 function fakeSuite(tests: TestCase[]): Suite {
   return { allTests: () => tests } as unknown as Suite
@@ -47,7 +49,7 @@ function fakeResult(status: FullResult['status'] = 'passed'): FullResult {
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  for (const v of [...GH_VARS, ...GL_VARS, ...SHARD_VARS]) delete process.env[v]
+  for (const v of [...GH_VARS, ...GL_VARS, ...BB_VARS, ...SHARD_VARS]) delete process.env[v]
 })
 
 describe('reporter a11y', () => {
@@ -321,6 +323,28 @@ describe('reporter onEnd', () => {
     expect(payload.run.ci).toMatchObject({ provider: 'gitlab', runUrl: 'https://gitlab.com/kinora-dev/kinora/-/pipelines/901', runNumber: '12' })
   })
 
+  it('attaches git + ci metadata detected from a Bitbucket pull request pipeline', async () => {
+    let body = ''
+    vi.stubGlobal('fetch', vi.fn(async (_url: unknown, init: RequestInit) => {
+      body = init.body as string
+      return new Response(JSON.stringify({ projectId: 'p', runId: 'r', tests: 1 }), { status: 201 })
+    }))
+    process.env.BITBUCKET_BUILD_NUMBER = '77'
+    process.env.BITBUCKET_COMMIT = 'fed987'
+    process.env.BITBUCKET_BRANCH = 'feat/login'
+    process.env.BITBUCKET_PR_ID = '5'
+    process.env.BITBUCKET_PR_DESTINATION_BRANCH = 'main'
+    process.env.BITBUCKET_REPO_FULL_NAME = 'kinora-dev/kinora'
+
+    const reporter = new KinoraReporter({ url: 'https://api.example.com', token: 't', project: { slug: 'web-app' } })
+    reporter.onBegin({ version: '1.60.0' } as FullConfig, fakeSuite([fakeTest()]))
+    await reporter.onEnd(fakeResult())
+
+    const payload = JSON.parse(body)
+    expect(payload.run.git).toMatchObject({ sha: 'fed987', branch: 'feat/login', baseBranch: 'main', repoUrl: 'https://bitbucket.org/kinora-dev/kinora' })
+    expect(payload.run.ci).toMatchObject({ provider: 'bitbucket', runUrl: 'https://bitbucket.org/kinora-dev/kinora/pipelines/results/77', runNumber: '77' })
+  })
+
   it('uploads a trace attachment after the run', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'kinora-reporter-'))
     const tracePath = join(dir, 'trace.zip')
@@ -481,7 +505,7 @@ describe('reporter onEnd', () => {
   describe('sharded runs', () => {
     // A CI runner sets these itself: start every test without them.
     beforeEach(() => {
-      for (const v of [...GH_VARS, ...GL_VARS, ...SHARD_VARS]) delete process.env[v]
+      for (const v of [...GH_VARS, ...GL_VARS, ...BB_VARS, ...SHARD_VARS]) delete process.env[v]
     })
 
     const shardConfig = { version: '1.60.0', shard: { current: 2, total: 3 } } as FullConfig

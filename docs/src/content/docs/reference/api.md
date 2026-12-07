@@ -98,7 +98,7 @@ To upload each shard of a CI run on its own, add three optional fields to `run`.
 
 | Field | Meaning |
 | --- | --- |
-| `groupKey` | Identifies the CI run, never one attempt of it (the GitHub run id, the GitLab pipeline id). Requires `shard`. Up to 200 characters. |
+| `groupKey` | Identifies the CI run, never one attempt of it (the GitHub run id, the GitLab pipeline id, the Bitbucket pipeline uuid). Requires `shard`. Up to 200 characters. |
 | `attempt` | The CI attempt that produced the upload, `1` by default. A higher attempt for a slot already filled replaces that slot's tests, and a test that failed on the earlier attempt and passes now is stored as flaky. The same attempt again (a retried request) replaces them as is, and a lower one is ignored. |
 | `shard` | `{ current, total }`, 1-based, from Playwright's `--shard`. The first upload sets `total`. |
 

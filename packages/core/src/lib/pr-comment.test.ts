@@ -18,6 +18,13 @@ const mrEnv = {
   CI_MERGE_REQUEST_IID: '5',
 }
 
+const bbEnv = {
+  BITBUCKET_BUILD_NUMBER: '77',
+  BITBUCKET_TOKEN: 'bbtok',
+  BITBUCKET_REPO_FULL_NAME: 'acme/app',
+  BITBUCKET_PR_ID: '5',
+}
+
 const counts: Counts = { total: 10, expected: 8, unexpected: 1, flaky: 1, skipped: 0 }
 const green: Counts = { total: 10, expected: 10, unexpected: 0, flaky: 0, skipped: 0 }
 
@@ -69,6 +76,20 @@ describe('resolvePrContext', () => {
   it('returns null on GitLab without a token or outside a merge request pipeline', () => {
     expect(resolvePrContext({ ...mrEnv, GITLAB_TOKEN: undefined }, () => undefined)).toBeNull()
     expect(resolvePrContext({ ...mrEnv, CI_MERGE_REQUEST_IID: undefined }, () => undefined)).toBeNull()
+  })
+
+  it('resolves a Bitbucket pull request pipeline with BITBUCKET_TOKEN', () => {
+    expect(resolvePrContext(bbEnv, () => undefined)).toEqual({ provider: 'bitbucket', token: 'bbtok', apiUrl: 'https://api.bitbucket.org/2.0', workspace: 'acme', repoSlug: 'app', prId: 5, isShard: false })
+  })
+
+  it('returns null on Bitbucket without a token or outside a pull request pipeline', () => {
+    expect(resolvePrContext({ ...bbEnv, BITBUCKET_TOKEN: undefined }, () => undefined)).toBeNull()
+    expect(resolvePrContext({ ...bbEnv, BITBUCKET_PR_ID: undefined }, () => undefined)).toBeNull()
+    expect(resolvePrContext({ ...bbEnv, BITBUCKET_REPO_FULL_NAME: undefined }, () => undefined)).toBeNull()
+  })
+
+  it('picks Bitbucket over a stray GITHUB_TOKEN', () => {
+    expect(resolvePrContext({ ...prEnv, ...bbEnv }, () => undefined)?.provider).toBe('bitbucket')
   })
 })
 
@@ -214,6 +235,12 @@ describe('buildPrCommentBody', () => {
     const done = buildPrCommentBody({ projectSlug: 'web', projectName: 'Web', counts: green, shards: { runId: 'r1', landed: 4, total: 4 } })
     expect(done).toContain('✅ **kinora** · Web\n')
     expect(done).not.toContain('so far')
+  })
+
+  it('writes the markers as markdown reference definitions for Bitbucket, which shows HTML comments', () => {
+    const body = buildPrCommentBody({ projectSlug: 'web', projectName: 'Web', label: 'node (22)', counts: green, shards: { runId: 'r1', landed: 2, total: 4 } }, 'markdown')
+    expect(body.split('\n').slice(-2)).toEqual(['[//]: # (kinora:shards:r1:2)', '[//]: # (kinora:pr:web:node 22)'])
+    expect(body).not.toContain('<!--')
   })
 
   it('lists the flaky tests of a run from its tests', () => {
@@ -395,5 +422,80 @@ describe('postPrComment on GitLab', () => {
 
   it('skips on a per-shard run', async () => {
     expect(await postPrComment({ ...ctx, isShard: true }, input, 'always', vi.fn() as unknown as typeof globalThis.fetch)).toBe('skipped')
+  })
+})
+
+describe('postPrComment on Bitbucket', () => {
+  const ctx = { provider: 'bitbucket' as const, token: 't', apiUrl: 'https://api.bitbucket.org/2.0', workspace: 'acme', repoSlug: 'app', prId: 5, isShard: false }
+  const input = { projectSlug: 'web', projectName: 'Web', counts }
+  const base = 'https://api.bitbucket.org/2.0/repositories/acme/app/pullrequests/5/comments'
+  const mark = '[//]: # (kinora:pr:web)'
+  const bot = { type: 'app_user', uuid: '{bot}' }
+  const person = { type: 'user', uuid: '{me}' }
+  const page = (values: object[], next?: string) => ({ ok: true, json: async () => ({ values, ...(next && { next }) }) })
+  const done = { ok: true, json: async () => ({}) }
+  const asFetch = (f: ReturnType<typeof vi.fn>) => f as unknown as typeof globalThis.fetch
+
+  it('creates a comment with markdown markers when none carries the marker', async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(page([])).mockResolvedValueOnce(done)
+    expect(await postPrComment(ctx, input, 'always', asFetch(fetch))).toBe('created')
+    expect(fetch.mock.calls[0][0]).toBe(`${base}?pagelen=100`)
+    const [url, init] = fetch.mock.calls[1]
+    expect(url).toBe(base)
+    expect(init).toMatchObject({ method: 'POST', headers: expect.objectContaining({ authorization: 'Bearer t' }) })
+    expect(JSON.parse(init.body).content.raw.trimEnd().endsWith(mark)).toBe(true)
+  })
+
+  it('updates the access token\'s own bot comment, following the pages', async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(page([{ id: 1, content: { raw: 'hello' }, user: bot }], `${base}?pagelen=100&page=2`))
+      .mockResolvedValueOnce(page([{ id: 9, content: { raw: `summary\n${mark}` }, user: bot }]))
+      .mockResolvedValueOnce(done)
+    expect(await postPrComment(ctx, input, 'always', asFetch(fetch))).toBe('updated')
+    expect(fetch.mock.calls[1][0]).toBe(`${base}?pagelen=100&page=2`)
+    expect(fetch).toHaveBeenLastCalledWith(`${base}/9`, expect.objectContaining({ method: 'PUT' }))
+  })
+
+  it('ignores a person\'s comment, an inline comment and a deleted one that carry the marker', async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(page([
+        { id: 5, content: { raw: `look\n${mark}` }, user: person },
+        { id: 6, content: { raw: `inline\n${mark}` }, user: bot, inline: { path: 'a.ts' } },
+        { id: 7, content: { raw: `gone\n${mark}` }, user: bot, deleted: true },
+      ]))
+      .mockResolvedValueOnce(done)
+    expect(await postPrComment(ctx, input, 'always', asFetch(fetch))).toBe('created')
+    expect(fetch).toHaveBeenLastCalledWith(base, expect.objectContaining({ method: 'POST' }))
+  })
+
+  it('finds the person behind an Atlassian API token, given as email:token with Basic auth', async () => {
+    const apiToken = { ...ctx, token: 'ci@acme.com:api-tok' }
+    const fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ uuid: '{me}' }) })
+      .mockResolvedValueOnce(page([
+        { id: 4, content: { raw: `bot\n${mark}` }, user: bot },
+        { id: 9, content: { raw: `mine\n${mark}` }, user: person },
+      ]))
+      .mockResolvedValueOnce(done)
+    expect(await postPrComment(apiToken, input, 'always', asFetch(fetch))).toBe('updated')
+    expect(fetch.mock.calls[0]).toEqual(['https://api.bitbucket.org/2.0/user', expect.objectContaining({ headers: expect.objectContaining({ authorization: `Basic ${btoa('ci@acme.com:api-tok')}` }) })])
+    expect(fetch).toHaveBeenLastCalledWith(`${base}/9`, expect.objectContaining({ method: 'PUT' }))
+  })
+
+  it('leaves a newer view of the same sharded run alone', async () => {
+    const raw = `⏳\n\n[//]: # (kinora:shards:r1:3)\n${mark}`
+    const fetch = vi.fn().mockResolvedValueOnce(page([{ id: 9, content: { raw }, user: bot }]))
+    expect(await postPrComment(ctx, { ...input, shards: { runId: 'r1', landed: 2, total: 4 } }, 'always', asFetch(fetch))).toBe('skipped')
+  })
+
+  it('surfaces a rejected token and a token without write access', async () => {
+    await expect(postPrComment(ctx, input, 'always', asFetch(vi.fn().mockResolvedValueOnce({ ok: false, status: 401 })))).rejects.toThrow('bitbucket: list comments failed (401)')
+    await expect(postPrComment({ ...ctx, token: 'a@b.c:x' }, input, 'always', asFetch(vi.fn().mockResolvedValueOnce({ ok: false, status: 401 })))).rejects.toThrow('bitbucket: token lookup failed (401)')
+    const fetch = vi.fn().mockResolvedValueOnce(page([])).mockResolvedValueOnce({ ok: false, status: 403 })
+    await expect(postPrComment(ctx, input, 'always', asFetch(fetch))).rejects.toThrow('bitbucket: created comment failed (403)')
+  })
+
+  it('skips on a per-shard run', async () => {
+    expect(await postPrComment({ ...ctx, isShard: true }, input, 'always', asFetch(vi.fn()))).toBe('skipped')
   })
 })
