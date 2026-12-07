@@ -15,14 +15,17 @@ test.describe('Popover', () => {
     const component = await mount('Popover/Default')
     const trigger = component.getByRole('button', { name: 'Filters' })
 
+    // Reka only handles Escape and outside clicks once the popover registers as a layer, a tick
+    // after it opens: sooner than any person could act but not sooner than a test, so retry each.
     await trigger.click()
-    await page.keyboard.press('Escape')
-    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect(async () => {
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 500 })
+    }).toPass()
 
     await trigger.click()
     await expect(page.getByRole('dialog')).toBeVisible()
-    // Reka starts listening for outside clicks a tick after the popover opens, sooner than any
-    // person could click but not sooner than a test: retry the click until it lands.
     await expect(async () => {
       await page.mouse.click(5, 5)
       await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 500 })
