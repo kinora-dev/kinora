@@ -21,9 +21,9 @@
       "automerge": true
     },
     {
-      "description": "Published libraries keep the Node floor their users run on: a Node update must not raise their engines range",
+      "description": "Published libraries keep the floors their users run on: an update must not raise their engines or peer ranges",
       "matchFileNames": ["packages/{reporter,cli,core,mcp,vitest-reporter}/package.json"],
-      "matchDepTypes": ["engines"],
+      "matchDepTypes": ["engines", "peerDependencies"],
       "enabled": false
     },
     {
