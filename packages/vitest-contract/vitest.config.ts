@@ -21,7 +21,8 @@ export default defineConfig({
       {
         plugins: [storybookTest({ configDir: '.storybook' })],
         optimizeDeps: { include: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime'] },
-        test: { name: 'storybook', browser: browser() },
+        // Storybook 11 turns off browser file writes unless allowed, which traces and screenshots need.
+        test: { name: 'storybook', browser: { ...browser(), api: { allowWrite: true } } },
       },
     ],
   },

@@ -137,6 +137,32 @@ each story is a Vitest test. The reporter records which story each test renders,
 Components page with no extra setup. Interactions run by a story's `play` function are not
 Playwright actions, so the trace shows the rendered story rather than each step.
 
+From Storybook 11, the addon blocks file writes from the browser unless the project allows them,
+so traces and screenshot comparisons fail with "File writing is disabled". Allow them on the
+Storybook project:
+
+```ts
+export default defineConfig({
+  test: {
+    projects: [
+      {
+        plugins: [storybookTest({ configDir: '.storybook' })],
+        test: {
+          name: 'storybook',
+          browser: {
+            enabled: true,
+            provider: playwright(),
+            instances: [{ browser: 'chromium' }],
+            trace: 'retain-on-failure',
+            api: { allowWrite: true },
+          },
+        },
+      },
+    ],
+  },
+})
+```
+
 ### Accessibility
 
 With [Storybook's a11y addon](https://storybook.js.org/docs/writing-tests/accessibility-testing),
