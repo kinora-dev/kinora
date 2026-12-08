@@ -37,7 +37,7 @@ Playwright ships a great HTML report for a single run. kinora sits one level up:
 
 ## Send your tests
 
-Add the reporter to your Playwright config, it uploads at the end of every run:
+Add the [reporter](https://docs.kinora.dev/guides/reporter/) to your Playwright config, it uploads at the end of every run:
 
 ```ts
 // playwright.config.ts
@@ -52,7 +52,7 @@ export default defineConfig({
 KINORA_TOKEN=<token> npx playwright test
 ```
 
-Using **Vitest browser mode or Storybook**? [`@kinora/vitest-reporter`](packages/vitest-reporter) does the same from `vitest.config.ts`, and each story shows up on the Components page:
+Using **Vitest browser mode or Storybook**? [`@kinora/vitest-reporter`](https://docs.kinora.dev/guides/vitest/) does the same from `vitest.config.ts`, and each story shows up on the Components page:
 
 ```ts
 // vitest.config.ts
@@ -63,39 +63,37 @@ export default defineConfig({
 })
 ```
 
-Git and CI metadata are filled in automatically on GitHub Actions. No reporter? [`@kinora/cli`](packages/cli) uploads an existing `results.json` and can bulk-import a backlog of past reports. Self-hosting? Point either one at your server with `KINORA_URL`.
+Git and CI metadata are filled in automatically on GitHub Actions, GitLab CI and Bitbucket Pipelines, and the run can [comment on the pull request](https://docs.kinora.dev/guides/pr-comments/). No reporter? [`@kinora/cli`](https://docs.kinora.dev/guides/cli/) uploads an existing `results.json`, bulk-imports a backlog of past reports, [balances CI shards](https://docs.kinora.dev/guides/cli/#balanced-shards) by past durations and [skips quarantined tests](https://docs.kinora.dev/guides/cli/#quarantine). Self-hosting? Point any of them at your server with `KINORA_URL`.
 
 ## Desktop app
 
-[Download](https://github.com/kinora-dev/kinora/releases/latest) for macOS, Windows or Linux. It signs into your account and opens on the latest run's failures, re-runs a failing test locally, and opens any local `trace.zip` without an account, a self-contained replacement for `playwright show-trace`.
+[Download](https://github.com/kinora-dev/kinora/releases/latest) for macOS, Windows or Linux. It signs into your account and opens on the latest run's failures, re-runs a failing test locally, and opens any local `trace.zip` without an account, a self-contained replacement for `playwright show-trace`. See the [desktop guide](https://docs.kinora.dev/guides/desktop/).
 
 ## Debug from your agent
 
-Point a coding agent at your kinora data with [`@kinora/mcp`](packages/mcp): it serves the last run's failures (error, `file:line`, trace) plus per-test history, so the agent can go straight to the fix.
+Point a coding agent at your kinora data with [`@kinora/mcp`](https://docs.kinora.dev/guides/mcp/): it serves the last run's failures (error, `file:line`, trace) plus per-test history, so the agent can go straight to the fix.
 
 ## Self-hosting
 
-One `docker compose` brings up the whole stack (Postgres + server + dashboard, single origin, local-FS artifacts). The images are prebuilt for amd64 and arm64 (`ghcr.io/kinora-dev/kinora-server`, `ghcr.io/kinora-dev/kinora-web`), so there is nothing to clone or compile. See [`selfhost/README.md`](selfhost/README.md).
+One `docker compose` brings up the whole stack (Postgres + server + dashboard, single origin, local-FS artifacts). The images are prebuilt for amd64 and arm64 (`ghcr.io/kinora-dev/kinora-server`, `ghcr.io/kinora-dev/kinora-web`), so there is nothing to clone or compile. See the [self-hosting docs](https://docs.kinora.dev/self-hosting/).
 
 ## Development
 
 ```bash
 pnpm install
 
-# 1. server + database
-cd packages/server
+# 1. database (from packages/server)
 cp .env.example .env
 docker compose up -d            # Postgres on :5436
 pnpm migrate latest             # create tables
 pnpm db:seed                    # seed a demo account + data, prints login + an API token
-pnpm dev                        # server on :3000
 
-# 2. web
-cd packages/web
+# 2. web env (from packages/web)
 cp .env.example .env
-pnpm dev                        # dashboard on :5173
 
-# 3. trace viewer (from the repo root)
+# 3. dev servers (from the repo root, or `portcall up` to run all three)
+pnpm dev:server                 # server on :3000
+pnpm dev:web                    # dashboard on :5173
 pnpm dev:viewer                 # trace viewer on :5174
 ```
 
