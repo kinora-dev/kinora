@@ -54,6 +54,42 @@ KINORA_TOKEN=<token> npx playwright test
 Create an API token in the dashboard under **Settings → Workspace**. Self-hosting? Point at your
 server with `KINORA_URL` - see [Self-hosting](/self-hosting/).
 
+## Local and hosted browser projects
+
+The reporter records the Playwright project name as part of each test's identity.
+If the same spec runs against both a local and an externally hosted Chromium, give
+the executions different project names so their histories do not get mixed. Keep
+those names stable: renaming one creates a new test identity. For example:
+
+```ts
+import { defineConfig } from '@playwright/test'
+
+export default defineConfig({
+  reporter: [['@kinora/reporter', { project: { slug: 'browser-smoke' } }]],
+  projects: [
+    { name: 'local-chromium', use: { browserName: 'chromium', channel: 'chrome' } },
+    { name: 'hosted-chromium', use: { browserName: 'chromium' } },
+  ],
+})
+```
+
+A project name does not create the remote connection. Configure a
+[worker-scoped fixture](https://playwright.dev/docs/test-fixtures#worker-scoped-fixtures)
+to attach to the intended browser for the hosted project, and let the reporter
+consume the resulting tests as usual. For Chromium providers this can use
+[`chromium.connectOverCDP()`](https://playwright.dev/docs/api/class-browsertype#browser-type-connect-over-cdp)
+with a complete authorized endpoint supplied through an environment variable;
+[Cloudbrowser's connection guide](https://cloudbrowser.tv/docs/connections)
+is one example of obtaining such an endpoint. Check the provider's browser
+lifecycle separately: closing a client connection does not universally release
+provider-owned compute. The reporter does not provision or release browsers.
+
+Keep the endpoint and access tokens out of project names, test annotations and
+messages. Treat traces and other artifacts as potentially sensitive; review
+them before uploading, and configure `uploadAttachments` accordingly. Run
+concurrent workers against independently allocated browser resources as required
+by your provider.
+
 ## Options
 
 | Option | Type | Default | Description |
