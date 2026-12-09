@@ -404,13 +404,13 @@ importers:
         version: 1.7.30(@better-auth/core@1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.2)(better-auth@1.7.30(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3)))(better-call@1.4.6(zod@4.6.7))
       '@hono/node-server':
         specifier: ^2.1.11
-        version: 2.1.11(hono@4.13.23)
+        version: 2.1.11(hono@4.13.24)
       '@hono/trpc-server':
         specifier: ^0.4.2
-        version: 0.4.2(@trpc/server@11.36.6(typescript@6.0.3))(hono@4.13.23)
+        version: 0.4.2(@trpc/server@11.36.6(typescript@6.0.3))(hono@4.13.24)
       '@hono/zod-validator':
         specifier: ^0.9.1
-        version: 0.9.1(hono@4.13.23)(zod@4.6.7)
+        version: 0.9.1(hono@4.13.24)(zod@4.6.7)
       '@polar-sh/better-auth':
         specifier: ^2.2.0
         version: 2.2.0(@opentelemetry/api@1.10.0)(@polar-sh/sdk@1.5.0(@opentelemetry/api@1.10.0))(@stripe/react-stripe-js@5.6.1(@stripe/stripe-js@8.11.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stripe/stripe-js@8.11.0)(better-auth@1.7.30(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3)))(react@19.3.1)(zod@4.6.7)
@@ -433,8 +433,8 @@ importers:
         specifier: ^0.45.4
         version: 0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.9)(pg@8.23.1)
       hono:
-        specifier: ^4.13.23
-        version: 4.13.23
+        specifier: ^4.13.24
+        version: 4.13.24
       knex:
         specifier: ^3.3.0
         version: 3.3.0(pg@8.23.1)(supports-color@10.2.2)
@@ -4716,8 +4716,8 @@ packages:
   help-me@5.0.0:
     resolution: {integrity: sha512-7xgomUX6ADmcYzFik0HzAxh/73YlKR9bmFzf51CZwR+b6YtzU2m0u49hQCqV6SvlqIqsaxovfwdvbnsw3b/zpg==}
 
-  hono@4.13.23:
-    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
+  hono@4.13.24:
+    resolution: {integrity: sha512-p981GJXImXdtToFBi2P9SiopUeDDqGiFYj/J29F0bNw9QiiTS/pyU5MwA2VhJCOdg0BD9rCamVrxVSv23PxPeg==}
     engines: {node: '>=16.9.0'}
 
   hookable@5.5.3:
@@ -7695,18 +7695,18 @@ snapshots:
 
   '@fontsource-variable/jetbrains-mono@5.3.1': {}
 
-  '@hono/node-server@2.1.11(hono@4.13.23)':
+  '@hono/node-server@2.1.11(hono@4.13.24)':
     dependencies:
-      hono: 4.13.23
+      hono: 4.13.24
 
-  '@hono/trpc-server@0.4.2(@trpc/server@11.36.6(typescript@6.0.3))(hono@4.13.23)':
+  '@hono/trpc-server@0.4.2(@trpc/server@11.36.6(typescript@6.0.3))(hono@4.13.24)':
     dependencies:
       '@trpc/server': 11.36.6(typescript@6.0.3)
-      hono: 4.13.23
+      hono: 4.13.24
 
-  '@hono/zod-validator@0.9.1(hono@4.13.23)(zod@4.6.7)':
+  '@hono/zod-validator@0.9.1(hono@4.13.24)(zod@4.6.7)':
     dependencies:
-      hono: 4.13.23
+      hono: 4.13.24
       zod: 4.6.7
 
   '@humanfs/core@0.19.2':
@@ -7880,7 +7880,7 @@ snapshots:
 
   '@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7)':
     dependencies:
-      '@hono/node-server': 2.1.11(hono@4.13.23)
+      '@hono/node-server': 2.1.11(hono@4.13.24)
       ajv: 8.20.0
       ajv-formats: 3.0.1
       content-type: 1.0.5
@@ -7890,7 +7890,7 @@ snapshots:
       eventsource-parser: 3.1.1
       express: 5.3.0(supports-color@10.2.2)
       express-rate-limit: 8.7.5(express@5.3.0(supports-color@10.2.2))(supports-color@10.2.2)
-      hono: 4.13.23
+      hono: 4.13.24
       jose: 6.2.19
       json-schema-typed: 8.0.2
       pkce-challenge: 5.0.2
@@ -10862,7 +10862,7 @@ snapshots:
 
   help-me@5.0.0: {}
 
-  hono@4.13.23: {}
+  hono@4.13.24: {}
 
   hookable@5.5.3: {}
 
