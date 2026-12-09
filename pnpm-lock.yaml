@@ -271,11 +271,11 @@ importers:
         specifier: ^8.5.0
         version: 8.5.0
       '@trpc/client':
-        specifier: ^11.36.6
-        version: 11.36.6(@trpc/server@11.36.6(typescript@6.0.3))(typescript@6.0.3)
+        specifier: ^11.36.8
+        version: 11.36.8(@trpc/server@11.36.8(typescript@6.0.3))(typescript@6.0.3)
       '@trpc/server':
-        specifier: ^11.36.6
-        version: 11.36.6(typescript@6.0.3)
+        specifier: ^11.36.8
+        version: 11.36.8(typescript@6.0.3)
       electron-updater:
         specifier: ^6.8.11
         version: 6.8.11(supports-color@10.2.2)
@@ -407,7 +407,7 @@ importers:
         version: 2.1.11(hono@4.13.24)
       '@hono/trpc-server':
         specifier: ^0.4.2
-        version: 0.4.2(@trpc/server@11.36.6(typescript@6.0.3))(hono@4.13.24)
+        version: 0.4.2(@trpc/server@11.36.8(typescript@6.0.3))(hono@4.13.24)
       '@hono/zod-validator':
         specifier: ^0.9.1
         version: 0.9.1(hono@4.13.24)(zod@4.6.7)
@@ -421,8 +421,8 @@ importers:
         specifier: ^11.23.0
         version: 11.23.0
       '@trpc/server':
-        specifier: ^11.36.6
-        version: 11.36.6(typescript@6.0.3)
+        specifier: ^11.36.8
+        version: 11.36.8(typescript@6.0.3)
       better-auth:
         specifier: ^1.7.30
         version: 1.7.30(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3))
@@ -737,8 +737,8 @@ importers:
         specifier: ^11.23.0
         version: 11.23.0(vue@3.5.47(typescript@6.0.3))
       '@trpc/client':
-        specifier: ^11.36.6
-        version: 11.36.6(@trpc/server@11.36.6(typescript@6.0.3))(typescript@6.0.3)
+        specifier: ^11.36.8
+        version: 11.36.8(@trpc/server@11.36.8(typescript@6.0.3))(typescript@6.0.3)
       '@vueuse/core':
         specifier: ^15.1.0
         version: 15.1.0(vue@3.5.47(typescript@6.0.3))
@@ -789,8 +789,8 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       '@trpc/server':
-        specifier: ^11.36.6
-        version: 11.36.6(typescript@6.0.3)
+        specifier: ^11.36.8
+        version: 11.36.8(typescript@6.0.3)
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
@@ -2731,14 +2731,14 @@ packages:
     peerDependencies:
       vue: ^2.7.0 || ^3.0.0
 
-  '@trpc/client@11.36.6':
-    resolution: {integrity: sha512-FRv8GOXAlQfY5F4IX9mhOaz+/d5oeNzLoJJQ53pnhDtlkZmaRC5iJSJbl0qhlV3zsbGZ70Xx8TP2FceCvedppQ==}
+  '@trpc/client@11.36.8':
+    resolution: {integrity: sha512-xooXQIPUEyhha7OteFue2dlAFgNyFOCa3bLAqXLmntmRy+RrGpnlf+65q6nNpmOTnwfS+Gp9IsSBCAHLmIz5DQ==}
     peerDependencies:
-      '@trpc/server': 11.36.6
+      '@trpc/server': 11.36.8
       typescript: '>=5.7.2'
 
-  '@trpc/server@11.36.6':
-    resolution: {integrity: sha512-q5aqG53SfWVTBggDQbtEds96BAA4ZAaoQGEPHaAhRlxDVjopdydn3F4zzB2lh7ZkWtBBI55y2hpjedjoT396aA==}
+  '@trpc/server@11.36.8':
+    resolution: {integrity: sha512-oX/hSySrSHEZUmywu4o5Y79v2SKvJ/jOQtTsAfoc2Pg1hAwpLG1FzLHGytfo9mmgaOjjLOv4J9s00HVuTI2vAg==}
     peerDependencies:
       '@types/aws-lambda': '*'
       '@types/express': '*'
@@ -7699,9 +7699,9 @@ snapshots:
     dependencies:
       hono: 4.13.24
 
-  '@hono/trpc-server@0.4.2(@trpc/server@11.36.6(typescript@6.0.3))(hono@4.13.24)':
+  '@hono/trpc-server@0.4.2(@trpc/server@11.36.8(typescript@6.0.3))(hono@4.13.24)':
     dependencies:
-      '@trpc/server': 11.36.6(typescript@6.0.3)
+      '@trpc/server': 11.36.8(typescript@6.0.3)
       hono: 4.13.24
 
   '@hono/zod-validator@0.9.1(hono@4.13.24)(zod@4.6.7)':
@@ -8633,12 +8633,12 @@ snapshots:
       '@tanstack/virtual-core': 3.19.17
       vue: 3.5.47(typescript@6.0.3)
 
-  '@trpc/client@11.36.6(@trpc/server@11.36.6(typescript@6.0.3))(typescript@6.0.3)':
+  '@trpc/client@11.36.8(@trpc/server@11.36.8(typescript@6.0.3))(typescript@6.0.3)':
     dependencies:
-      '@trpc/server': 11.36.6(typescript@6.0.3)
+      '@trpc/server': 11.36.8(typescript@6.0.3)
       typescript: 6.0.3
 
-  '@trpc/server@11.36.6(typescript@6.0.3)':
+  '@trpc/server@11.36.8(typescript@6.0.3)':
     dependencies:
       typescript: 6.0.3
 
