@@ -22,7 +22,7 @@
     "@kinora/core": "workspace:*",
     "@kinora/trace-viewer": "workspace:*",
     "@kinora/ui": "workspace:*",
-    "@lucide/vue": "^1.88.0",
+    "@lucide/vue": "^1.89.0",
     "@sentry/electron": "^8.5.0",
     "@trpc/client": "^11.36.6",
     "@trpc/server": "^11.36.6",
