@@ -11,6 +11,7 @@ export const db = drizzle({
     database: env.POSTGRES_DB,
     password: env.POSTGRES_PASSWORD,
     port: env.POSTGRES_PORT,
+    ssl: true,
     // Bound the pool: cap connections, fail fast when the pool is exhausted instead of hanging,
     // and let Postgres abort a runaway query so it can't pin a connection forever.
     max: 10,

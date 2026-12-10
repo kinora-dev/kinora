@@ -40,6 +40,7 @@ its Polar variables, stops the server from booting.
 | --- | --- | --- |
 | `POSTGRES_HOST` | yes | Database host. |
 | `POSTGRES_PORT` | yes | Database port. |
+| `POSTGRES_SSL` | no | Set to `true` for SSL connections. |
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | yes | Credentials and database name. |
 
 ## Artifact storage

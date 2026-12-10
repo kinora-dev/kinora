@@ -30,6 +30,7 @@ const config: Knex.Config = {
     port: env.POSTGRES_PORT,
     user: env.POSTGRES_USER,
     database: env.POSTGRES_DB,
+    ssl: env.POSTGRES_SSL,
     charset: 'utf8mb4',
   },
   migrations: {
