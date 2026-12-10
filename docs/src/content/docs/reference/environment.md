@@ -41,6 +41,7 @@ its Polar variables, stops the server from booting.
 | `POSTGRES_HOST` | yes | Database host. |
 | `POSTGRES_PORT` | yes | Database port. |
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | yes | Credentials and database name. |
+| `PGSSLMODE` | no | Connect over SSL, for managed databases that require it. `require` encrypts and checks the server certificate against the system CAs (add a private CA with `NODE_EXTRA_CA_CERTS`). `no-verify` encrypts without checking it. Unset: no SSL. |
 
 ## Artifact storage
 
