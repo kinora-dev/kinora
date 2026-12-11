@@ -24,7 +24,7 @@ x-server: &server
 
 services:
   postgres:
-    image: postgres:18.7
+    image: postgres:19.0
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
