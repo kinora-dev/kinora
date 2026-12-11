@@ -1,4 +1,4 @@
-import { checkout, polar, portal, usage, webhooks } from '@polar-sh/better-auth'
+import { checkout, polar, portal, webhooks } from '@polar-sh/better-auth'
 import { createPolarCore } from '@polar-sh/sdk/2026-10'
 import { listCustomerMeters } from '@polar-sh/sdk/2026-10/services/customer_meters'
 import { ingestEvents } from '@polar-sh/sdk/2026-10/services/events'
@@ -159,7 +159,6 @@ export function polarAuthPlugin() {
         authenticatedUsersOnly: true,
       }),
       portal(),
-      usage(),
       webhooks({
         secret: cloud.webhookSecret,
         onCustomerStateChanged: async ({ data, timestamp }) => {
