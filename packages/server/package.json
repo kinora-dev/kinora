@@ -47,7 +47,7 @@
     "@polar-sh/better-auth": "^2.2.0",
     "@polar-sh/sdk": "^1.6.0",
     "@sentry/node": "^11.23.0",
-    "@trpc/server": "^11.36.8",
+    "@trpc/server": "^11.36.9",
     "better-auth": "^1.7.30",
     "busboy": "^1.6.0",
     "drizzle-orm": "^0.45.4",
