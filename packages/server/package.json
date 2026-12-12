@@ -61,7 +61,7 @@
   },
   "devDependencies": {
     "@kinora/core": "workspace:*",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@types/busboy": "^1.5.5",
     "@types/node": "^26.6.11",
     "@types/nodemailer": "^8.0.2",
