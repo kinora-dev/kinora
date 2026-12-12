@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, Square, ZoomOut } from '@lucide
 import { useElementSize } from '@vueuse/core'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { actionDuration, actionStatus, actionTitle } from '../lib/action'
-import { formatMs } from '../lib/format'
+import { formatMs, wallClock } from '../lib/format'
 import { filmstripTiles, frameAt, pageScreencastFrames, rulerTicks, xToTime } from '../lib/timeline'
 import { useTraceStore } from '../store'
 
@@ -57,9 +57,11 @@ const cursor = computed(() => {
   const time = store.playhead.value ?? action?.startTime ?? min
   if (time < min || time > max)
     return undefined
+  const offset = store.model.value?.wallTimeOffset
   return {
     left: ((time - min) / span) * 100,
     label: formatMs(time - store.boundaries.value.min),
+    wallClock: wallClock(offset !== undefined ? offset + time : undefined),
   }
 })
 
@@ -300,9 +302,15 @@ function seekToTime(t: number): void {
       <div data-testid="current-action" class="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
         {{ currentTitle }}
       </div>
-      <span v-if="cursor" data-testid="timeline-current-time" class="shrink-0 font-mono text-[11px] text-muted-foreground">
+      <time
+        v-if="cursor"
+        data-testid="timeline-current-time"
+        :datetime="cursor.wallClock?.iso"
+        :title="cursor.wallClock?.title"
+        class="shrink-0 font-mono text-[11px] text-muted-foreground"
+      >
         {{ cursor.label }}
-      </span>
+      </time>
       <div class="relative flex w-40 shrink-0 items-center">
         <span
           v-for="(mark, i) in scrubber.marks"

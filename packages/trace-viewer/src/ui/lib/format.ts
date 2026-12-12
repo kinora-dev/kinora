@@ -11,3 +11,19 @@ export function formatMs(ms: number | undefined): string {
   const s = total % 60
   return `${m}m${s.toString().padStart(2, '0')}s`
 }
+
+export interface WallClock {
+  label: string
+  iso: string
+  title: string
+}
+
+// A wall-clock time read in the local zone, with UTC in the tooltip like upstream.
+export function wallClock(epochMs: number | undefined): WallClock | undefined {
+  const date = new Date(epochMs ?? Number.NaN)
+  if (Number.isNaN(date.getTime()))
+    return undefined
+  const label = date.toLocaleString(undefined, { timeZoneName: 'short' })
+  const iso = date.toISOString()
+  return { label, iso, title: `${label}\nUTC ${iso}` }
+}

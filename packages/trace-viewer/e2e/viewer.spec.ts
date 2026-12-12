@@ -521,6 +521,7 @@ test('metadata tab shows trace environment details', async ({ page }) => {
   await expect(page.getByText('playwright version')).toBeVisible()
   await expect(page.getByText(/\d+\.\d+\.\d+/).first()).toBeVisible()
   await expect(page.getByRole('cell', { name: 'actions' })).toBeVisible()
+  await expect(page.getByRole('row', { name: /start time/ }).locator('span')).toHaveAttribute('title', /\nUTC \d{4}-\d{2}-\d{2}T/)
 })
 
 test('annotations tab shows the empty state', async ({ page }) => {

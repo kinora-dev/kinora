@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { formatMs } from '../lib/format'
+import { formatMs, wallClock } from '../lib/format'
 import { useTraceStore } from '../store'
 
 const store = useTraceStore()
@@ -9,6 +9,7 @@ interface Row {
   key: string
   value: string
   href?: string
+  title?: string
 }
 
 interface Section {
@@ -16,10 +17,10 @@ interface Section {
   rows: Row[]
 }
 
-function row(key: string, value: unknown, href?: string): Row | undefined {
+function row(key: string, value: unknown, extra?: Pick<Row, 'href' | 'title'>): Row | undefined {
   if (value === undefined || value === null || value === '')
     return undefined
-  return { key, value: String(value), href }
+  return { key, value: String(value), ...extra }
 }
 
 function rows(...items: (Row | undefined)[]): Row[] {
@@ -35,16 +36,14 @@ const sections = computed<Section[]>(() => {
   if (!model)
     return []
 
-  const wallTime = model.wallTime !== undefined
-    ? new Date(model.wallTime).toLocaleString(undefined, { timeZoneName: 'short' })
-    : undefined
+  const start = wallClock(model.wallTime)
   const baseURL = model.options.baseURL
 
   return [
     {
       title: 'Time',
       rows: rows(
-        row('start time', wallTime),
+        row('start time', start?.label, { title: start?.title }),
         row('duration', formatMs(model.endTime - model.startTime)),
         row('test timeout', model.testTimeout !== undefined ? formatMs(model.testTimeout) : undefined),
       ),
@@ -62,7 +61,7 @@ const sections = computed<Section[]>(() => {
     {
       title: 'Config',
       rows: rows(
-        row('baseURL', baseURL, isHttpUrl(baseURL) ? baseURL : undefined),
+        row('baseURL', baseURL, { href: isHttpUrl(baseURL) ? baseURL : undefined }),
       ),
     },
     {
@@ -112,7 +111,7 @@ const sections = computed<Section[]>(() => {
                   rel="noreferrer"
                   class="underline underline-offset-2 hover:text-signal"
                 >{{ item.value }}</a>
-                <span v-else>{{ item.value }}</span>
+                <span v-else :title="item.title">{{ item.value }}</span>
               </td>
             </tr>
           </tbody>

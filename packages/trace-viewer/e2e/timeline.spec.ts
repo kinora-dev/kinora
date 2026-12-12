@@ -25,6 +25,15 @@ test('ruler marks round durations from the trace start', async ({ page }) => {
   expect(ms(c) - ms(b)).toBe(ms(b) - ms(a))
 })
 
+test('current time shows the wall clock in its tooltip', async ({ page }) => {
+  const time = page.getByTestId('timeline-current-time')
+  await expect(time).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/)
+  const before = await time.getAttribute('datetime')
+  await page.getByTestId('action').filter({ hasText: 'Fill "alex@example.com"' }).click()
+  await expect(time).not.toHaveAttribute('datetime', before!)
+  await expect(time).toHaveAttribute('title', /\nUTC \d{4}-\d{2}-\d{2}T/)
+})
+
 test('pause keeps the playhead and resumes from it, stop rewinds', async ({ page }) => {
   const time = page.getByTestId('timeline-current-time')
   await page.getByTestId('action-scrubber').fill('0')
