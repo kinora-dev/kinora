@@ -55,6 +55,12 @@
       "matchPackageNames": ["@polar-sh/**"]
     },
     {
+      "description": "The official node image comes out hours after a Node release, so its update lands after the .node-version one, on the same branch and title, and Renovate refuses to automerge a title it already automerged. Its own group gives it its own branch and title",
+      "groupName": "node Docker image",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["node"]
+    },
+    {
       "description": "@unovis/vue imports @unovis/ts components of its own release, so bumping one alone breaks the build",
       "groupName": "unovis",
       "matchPackageNames": ["@unovis/**"]
