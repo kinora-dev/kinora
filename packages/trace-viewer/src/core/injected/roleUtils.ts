@@ -16,7 +16,7 @@
 
 import * as css from '@isomorphic/cssTokenizer';
 
-import { beginDOMCaches, closestCrossShadow, elementSafeTagName, enclosingShadowRootOrDocument, endDOMCaches, getElementComputedStyle, isElementStyleVisibilityVisible, isListBoxSelect, isVisibleTextNode, parentElementOrShadowHost } from './domUtils';
+import { beginDOMCaches, closestCrossShadow, elementSafeTagName, enclosingShadowRootOrDocument, endDOMCaches, getAssociatedLabels, getElementComputedStyle, isElementStyleVisibilityVisible, isListBoxSelect, isVisibleTextNode, parentElementOrShadowHost } from './domUtils';
 
 import type { AriaRole } from '@isomorphic/ariaSnapshot';
 
@@ -376,6 +376,9 @@ export function isTextNodeNotRendered(text: Text): boolean {
   // are not acessible to JavaScript, so we manually check only the most common scenario.
   if (elementSafeTagName(parent) === 'DETAILS' && !(parent as HTMLDetailsElement).open)
     return true;
+  // Browsers render the non-empty "label" attribute of <option> instead of its text.
+  if (elementSafeTagName(parent) === 'OPTION' && trimFlatString(parent.getAttribute('label') || ''))
+    return true;
   return false;
 }
 
@@ -426,6 +429,11 @@ function queryInAriaOwned(element: Element, selector: string): Element[] {
 export function getCSSContent(element: Element, pseudo?: '::before' | '::after') {
   // Relevant spec: 2.6.2 from https://w3c.github.io/accname/#computation-steps.
   // Additional considerations: https://github.com/w3c/accname/issues/204.
+  // Firefox renders the "label" attribute of <option> and <optgroup> through ::before
+  // in its user agent stylesheet. The label is accounted for separately.
+  if (pseudo === '::before' && isOptionOrOptgroupWithLabel(element))
+    return undefined;
+
   const cache = pseudo === '::before' ? cachePseudoContentBefore : (pseudo === '::after' ? cachePseudoContentAfter : cachePseudoContent);
   if (cache?.has(element))
     return cache?.get(element);
@@ -454,6 +462,11 @@ export function getCSSContent(element: Element, pseudo?: '::before' | '::after')
   if (cache)
     cache.set(element, content);
   return content;
+}
+
+function isOptionOrOptgroupWithLabel(element: Element): boolean {
+  const tagName = elementSafeTagName(element);
+  return (tagName === 'OPTION' || tagName === 'OPTGROUP') && element.hasAttribute('label');
 }
 
 function parseCSSContentPropertyAsString(element: Element, content: string, isPseudo: boolean): string | undefined {
@@ -808,6 +821,14 @@ function getTextAlternativeInternal(element: Element, options: AccessibleNameOpt
 
   // step 2e.
   if (!['presentation', 'none'].includes(role)) {
+    if (!labelledBy && tagName.includes('-')) {
+      const labels = getAssociatedLabels(element);
+      if (labels.length) {
+        options.visitedElements.add(element);
+        return getAccessibleNameFromAssociatedLabels(labels, options);
+      }
+    }
+
     // https://w3c.github.io/html-aam/#input-type-button-input-type-submit-and-input-type-reset-accessible-name-computation
     //
     // SPEC DIFFERENCE.
@@ -937,6 +958,15 @@ function getTextAlternativeInternal(element: Element, options: AccessibleNameOpt
         return compositeString(alt, element, options.collectElements);
       const title = element.getAttribute('title') || '';
       return compositeString(title, element, options.collectElements);
+    }
+
+    // https://w3c.github.io/html-aam/#att-label
+    if (tagName === 'OPTION' || tagName === 'OPTGROUP') {
+      const label = element.getAttribute('label') || '';
+      if (trimFlatString(label)) {
+        options.visitedElements.add(element);
+        return compositeString(label, element, options.collectElements);
+      }
     }
 
     // https://w3c.github.io/html-aam/#table-element
@@ -1149,6 +1179,16 @@ export function getReadonly(element: Element): boolean | 'error' {
   if ((element as HTMLElement).isContentEditable)
     return false;
   return 'error';
+}
+
+export const kAriaRequiredRoles = ['checkbox', 'combobox', 'gridcell', 'listbox', 'radiogroup', 'spinbutton', 'textbox', 'tree', 'columnheader', 'rowheader', 'searchbox', 'switch', 'treegrid'];
+export function getAriaRequired(element: Element): boolean {
+  // https://www.w3.org/TR/wai-aria-1.2/#aria-required
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(elementSafeTagName(element)) && element.hasAttribute('required'))
+    return true;
+  if (kAriaRequiredRoles.includes(getAriaRole(element) || ''))
+    return getAriaBoolean(element.getAttribute('aria-required')) === true;
+  return false;
 }
 
 export const kAriaPressedRoles = ['button'];
