@@ -37,7 +37,7 @@
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "reka-ui": "^2.12.0",
-    "vue-sonner": "^2.0.9"
+    "vue-sonner": "^2.1.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
