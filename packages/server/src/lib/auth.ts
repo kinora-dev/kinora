@@ -125,9 +125,10 @@ export const auth = betterAuth({
     },
   },
   advanced: {
-    ...(env.COOKIE_DOMAIN ? { crossSubDomainCookies: { enabled: true, domain: env.COOKIE_DOMAIN } } : { }),
-    // Demo runs on a *.kinora.dev subdomain next to prod; a distinct cookie name stops prod's
-    ...({ cookiePrefix: demo ? 'kinora-demo' : 'kinora' }),
+    ...(env.COOKIE_DOMAIN ? { crossSubDomainCookies: { enabled: true, domain: env.COOKIE_DOMAIN } } : {}),
+    // Not better-auth's default, which another better-auth app on the same host would share. Demo
+    // runs on a *.kinora.dev subdomain next to prod, so its own name keeps prod's cookie out of it.
+    cookiePrefix: demo ? 'kinora-demo' : 'kinora',
   },
   secret: env.AUTH_SECRET,
   plugins: [
