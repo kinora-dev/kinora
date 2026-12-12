@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { escapeHTMLAttribute, escapeHTML } from '../stringUtils';
+import { HtmlBuilder } from '../stringUtils';
 
 import type { FrameSnapshot, NodeNameAttributesChildNodesSnapshot, NodeSnapshot, ResourceSnapshot, SubtreeReferenceSnapshot } from './trace';
 import type { PageEntry } from './entries';
@@ -91,11 +91,11 @@ export class SnapshotRenderer {
   }
 
   render(): RenderedFrameSnapshot {
-    const result: string[] = [];
+    const result = new HtmlBuilder();
     const visit = (n: NodeSnapshot, snapshotIndex: number, parentTag: string | undefined, parentAttrs: [string, string][] | undefined) => {
       // Text node.
       if (typeof n === 'string') {
-        result.push(escapeHTML(n));
+        result.text(n);
         return;
       }
 
@@ -114,17 +114,14 @@ export class SnapshotRenderer {
         // crafted trace file could include them to achieve XSS.
         if (name.toUpperCase() === 'SCRIPT')
           return;
-        // Reject names that would emit extra attributes (space, =, <, >, /).
-        // Allow Unicode custom elements such as math-α.
-        if (/[\s=<>\/]/.test(name))
-          return;
         // Element node.
         // Note that <noscript> will not be rendered by default in the trace viewer, because
         // JS is enabled. So rename it to <x-noscript>.
         const upperName = name.toUpperCase();
         const nodeName = upperName === 'NOSCRIPT' ? 'X-NOSCRIPT' : name;
         const attrs = Object.entries(nodeAttrs || {});
-        result.push('<', nodeName);
+        if (!result.openTag(nodeName))
+          return;
         const kCurrentSrcAttribute = '__playwright_current_src__';
         const isFrame = upperName === 'IFRAME' || upperName === 'FRAME';
         const isAnchor = upperName === 'A';
@@ -169,27 +166,37 @@ export class SnapshotRenderer {
             // we will be using the currentSrc instead.
             attrName = '_' + attrName;
           }
+          if (upperName === 'TEMPLATE' && (attr.toLowerCase() === 'shadowrootmode' || attr.toLowerCase() === 'shadowroot')) {
+            // The capture side never records declarative shadow roots. A closed shadow root
+            // would hide its links from the click listener in the snapshot script.
+            attrName = '_' + attr;
+          }
           if (hasUnsafeHttpEquiv && (attr.toLowerCase() === 'http-equiv' || attr.toLowerCase() === 'content')) {
             // Neutralize the META directive by renaming the attribute so the browser ignores it.
+            attrName = '_' + attr;
+          }
+          if (upperName === 'LINK' && attr.toLowerCase() === 'rel' && !isAllowedLinkRel(value)) {
+            // Neutralize the LINK by renaming rel so the browser ignores it.
             attrName = '_' + attr;
           }
           let attrValue = value;
           if (!isAnchor && (attr.toLowerCase() === 'href' || attr.toLowerCase() === 'src' || attr === kCurrentSrcAttribute))
             attrValue = rewriteURLForCustomProtocol(value);
-          result.push(' ', attrName, '="', escapeHTMLAttribute(attrValue), '"');
+          result.attribute(attrName, attrValue);
         }
         if (upperName === 'STYLE') {
           // Style has always exactly one child which is a text node.
           const styleContent = typeof children[0] === 'string' ? children[0] : '';
-          result.push(' ', '__playwright_style_content__', '="', escapeHTMLAttribute(rewriteURLsInStyleSheetForCustomProtocol(styleContent)), '"');
-          result.push('></', nodeName, '>');
+          result.attribute('__playwright_style_content__', rewriteURLsInStyleSheetForCustomProtocol(styleContent));
+          result.endOpenTag();
+          result.closeTag(nodeName);
           return;
         }
-        result.push('>');
+        result.endOpenTag();
         for (const child of children)
           visit(child, snapshotIndex, nodeName, attrs);
         if (!autoClosing.has(nodeName))
-          result.push('</', nodeName, '>');
+          result.closeTag(nodeName);
         return;
       } else {
         // Why are we here? Let's not throw, just in case.
@@ -211,7 +218,7 @@ export class SnapshotRenderer {
         // Hide the document in order to prevent flickering. We will unhide once script has processed shadow.
         '<style>*,*::before,*::after { visibility: hidden }</style>',
         `<script nonce="${scriptNonce}">${snapshotScript(this.viewport(), this._callId, this.snapshotName)}</script>`
-      ].join('') + result.join('');
+      ].join('') + result.toString();
       return { value: { html, scriptNonce }, size: html.length };
     });
 
@@ -283,6 +290,15 @@ const autoClosing = new Set(['AREA', 'BASE', 'BR', 'COL', 'COMMAND', 'EMBED', 'H
 // Notably excludes 'refresh' (auto-navigation), 'set-cookie' and 'content-security-policy'.
 const kAllowedMetaHttpEquivs = new Set(['content-type', 'content-language', 'default-style', 'x-ua-compatible']);
 
+// Whitelist of LINK rel values that are safe to render in the trace viewer. The service worker
+// serves stylesheets from the trace. Everything else is either not needed or makes the browser
+// send requests that the service worker does not see: prerender, preconnect, dns-prefetch, icon.
+const kAllowedLinkRels = new Set(['stylesheet', 'alternate']);
+
+function isAllowedLinkRel(rel: string): boolean {
+  return rel.trim().toLowerCase().split(/\s+/).every(token => kAllowedLinkRels.has(token));
+}
+
 function snapshotNodes(snapshot: FrameSnapshot): NodeSnapshot[] {
   if (!(snapshot as any)._nodes) {
     const nodes: NodeSnapshot[] = [];
@@ -331,6 +347,17 @@ function snapshotScript(viewport: ViewportSize, ...targetIds: (string | undefine
   function applyPlaywrightAttributes(blankSnapshotUrl: string, viewport: ViewportSize, ...targetIds: (string | undefined)[]) {
     // eslint-disable-next-line no-restricted-globals
     const win = window;
+
+    // The snapshot must not navigate: the snapshot content could open a page from the trace viewer origin.
+    // Install this listener first, so that snapshot content that makes the code below throw cannot skip it.
+    // A middle click sends 'auxclick' and opens the link in a new tab.
+    for (const eventName of ['click', 'auxclick']) {
+      win.addEventListener(eventName, event => {
+        if (event.composedPath().some(target => (target as Element).localName === 'a' || (target as Element).localName === 'area'))
+          event.preventDefault();
+      }, true);
+    }
+
     const searchParams = new URLSearchParams(win.location.search);
     const shouldPopulateCanvasFromScreenshot = searchParams.has('shouldPopulateCanvasFromScreenshot');
     const isUnderTest = searchParams.has('isUnderTest');
@@ -446,8 +473,13 @@ function snapshotScript(viewport: ViewportSize, ...targetIds: (string | undefine
         const body = root.querySelector(`body[__playwright_custom_elements__]`);
         if (body && win.customElements) {
           const customElements = (body.getAttribute('__playwright_custom_elements__') || '').split(',');
-          for (const elementName of customElements)
-            win.customElements.define(elementName, class extends HTMLElement {});
+          for (const elementName of customElements) {
+            try {
+              win.customElements.define(elementName, class extends HTMLElement {});
+            } catch {
+              // The snapshot can have names that are not valid custom element names.
+            }
+          }
         }
       }
 
@@ -458,9 +490,6 @@ function snapshotScript(viewport: ViewportSize, ...targetIds: (string | undefine
         template.remove();
         visit(shadowRoot);
       }
-
-      for (const element of root.querySelectorAll('a'))
-        element.addEventListener('click', event => { event.preventDefault(); });
 
       if ('adoptedStyleSheets' in (root as any)) {
         const adoptedSheets: CSSStyleSheet[] = [...(root as any).adoptedStyleSheets];
@@ -521,6 +550,18 @@ function snapshotScript(viewport: ViewportSize, ...targetIds: (string | undefine
         pointElement.style.left = (targetCenter?.x ?? pointX) + 'px';
         pointElement.style.top = (targetCenter?.y ?? pointY) + 'px';
 
+        let anchor = target;
+        while ((anchor as SVGElement | undefined)?.ownerSVGElement)
+          anchor = (anchor as SVGElement).ownerSVGElement!;
+        if (anchor && targetCenter) {
+          const anchorBox = anchor.getBoundingClientRect();
+          const anchorNames = win.getComputedStyle(anchor).getPropertyValue('anchor-name');
+          (anchor as HTMLElement).style.setProperty('anchor-name', anchorNames && anchorNames !== 'none' ? `${anchorNames}, --playwright-target` : '--playwright-target');
+          pointElement.style.setProperty('position-anchor', '--playwright-target');
+          pointElement.style.setProperty('left', `calc(anchor(left, ${anchorBox.left}px) + ${targetCenter.x - anchorBox.left}px)`);
+          pointElement.style.setProperty('top', `calc(anchor(top, ${anchorBox.top}px) + ${targetCenter.y - anchorBox.top}px)`);
+        }
+
         const isAligned = !targetCenter || (Math.abs(targetCenter.x - pointX) <= 10 && Math.abs(targetCenter.y - pointY) <= 10);
         if (!isAligned) {
           const warningElement = win.document.createElement('x-pw-pointer-warning');
@@ -533,7 +574,8 @@ function snapshotScript(viewport: ViewportSize, ...targetIds: (string | undefine
           pointElement.setAttribute('title', kPointerWarningTitle);
         }
 
-        win.document.documentElement.appendChild(pointElement);
+        const anchorRoot = anchor?.getRootNode();
+        (anchorRoot && anchorRoot !== win.document ? anchorRoot : win.document.documentElement).appendChild(pointElement);
       }
 
       if (canvasElements.length > 0) {
@@ -659,7 +701,7 @@ export function rewriteURLForCustomProtocol(href: string): string {
     href = href.substring(kLegacyBlobPrefix.length);
 
   try {
-    const url = new URL(href);
+    let url = new URL(href);
     // Sanitize URL.
     if (url.protocol === 'javascript:' || url.protocol === 'vbscript:')
       return 'javascript:void(0)';
@@ -672,8 +714,10 @@ export function rewriteURLForCustomProtocol(href: string): string {
 
     // Rewrite blob, file and custom schemas.
     const prefix = 'pw-' + url.protocol.slice(0, url.protocol.length - 1);
-    if (!isFile)
-      url.protocol = 'https:';
+    if (!isFile) {
+      // The protocol setter cannot change a non-special URL to HTTPS.
+      url = new URL('https:' + url.href.slice(url.protocol.length));
+    }
     url.hostname = url.hostname ? `${prefix}--${url.hostname}` : prefix;
     if (isFile) {
       // File URIs can only have their protocol changed after the hostname

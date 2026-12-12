@@ -201,7 +201,7 @@ export function generateAriaTree(rootElement: Element, publicOptions: AriaTreeOp
 
     if (ariaNode.role === 'link' && element.hasAttribute('href')) {
       const href = element.getAttribute('href')!;
-      ariaNode.props['url'] = truncateDataUrl(href);
+      ariaNode.props['url'] = truncateDataUrl(publicOptions.mode === 'ai' ? relativeLink(href, element.ownerDocument.baseURI) : href);
     }
 
     if (ariaNode.role === 'textbox' && element.hasAttribute('placeholder') && element.getAttribute('placeholder') !== ariaNode.name) {
@@ -219,6 +219,24 @@ export function generateAriaTree(rootElement: Element, publicOptions: AriaTreeOp
 
   distillAriaSnapshot(snapshot, publicOptions);
   return snapshot;
+}
+
+function relativeLink(href: string, baseURI: string): string {
+  if (!URL.canParse(href, baseURI))
+    return href;
+  const url = new URL(href, baseURI);
+  const resolvesToTarget = (relative: string) => URL.canParse(relative, baseURI) && new URL(relative, baseURI).href === url.href;
+  if (url.href.startsWith(baseURI)) {
+    const relative = url.href.slice(baseURI.length);
+    if (resolvesToTarget(relative))
+      return relative;
+  }
+  if (url.origin === new URL(baseURI).origin) {
+    const relative = url.pathname + url.search + url.hash;
+    if (resolvesToTarget(relative))
+      return relative;
+  }
+  return url.href;
 }
 
 function computeAriaRef(ariaNode: aria.AriaNode, options: InternalOptions) {
@@ -297,6 +315,9 @@ function toAriaNode(element: Element, options: InternalOptions, nameSourceElemen
 
   if (roleUtils.kAriaPressedRoles.includes(role))
     result.pressed = roleUtils.getAriaPressed(element);
+
+  if (roleUtils.kAriaRequiredRoles.includes(role))
+    result.required = roleUtils.getAriaRequired(element);
 
   if (roleUtils.kAriaSelectedRoles.includes(role))
     result.selected = roleUtils.getAriaSelected(element);
@@ -399,6 +420,8 @@ function matchesNode(node: aria.AriaNode | string, template: aria.AriaTemplateNo
     return false;
   if (template.pressed !== undefined && template.pressed !== node.pressed)
     return false;
+  if (template.required !== undefined && template.required !== node.required)
+    return false;
   if (template.selected !== undefined && template.selected !== node.selected)
     return false;
   if (!matchesStringOrRegex(node.name, template.name))
@@ -490,6 +513,8 @@ export function renderAriaTreeAsJSON(ariaSnapshot: AriaSnapshot, publicOptions: 
       node.level = ariaNode.level;
     if (ariaNode.pressed === 'mixed' || ariaNode.pressed === true)
       node.pressed = ariaNode.pressed;
+    if (ariaNode.required)
+      node.required = true;
     if (ariaNode.selected === true)
       node.selected = true;
     if (ariaNode.ref) {
