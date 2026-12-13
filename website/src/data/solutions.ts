@@ -179,7 +179,7 @@ export const SOLUTIONS: Solution[] = [
     description:
       'The Playwright trace viewer, online: open trace.zip in your browser with the timeline, DOM snapshots, network, and console. No download, no playwright show-trace.',
     tldr:
-      'Drop a trace.zip and it opens right here, in your browser. No install, no account, and the file never leaves your machine.',
+      'Drop a trace.zip, or the zipped HTML report of a CI run, and it opens right here, in your browser. No install, no account, and the file never leaves your machine.',
     intro:
       'The Playwright trace viewer is normally something you run locally: download trace.zip from CI, then playwright show-trace. kinora runs the real viewer as a web page instead, so a trace opens the moment you pick it, with the full timeline, DOM snapshots, network, console, and source. The zip is read in your browser by a service worker, so nothing is uploaded anywhere. Connect your CI later and the same viewer opens every failure straight from your run history.',
     shot: 'trace-viewer',
@@ -192,7 +192,7 @@ export const SOLUTIONS: Solution[] = [
     points: [
       {
         title: 'Nothing to install',
-        body: 'Drop a trace.zip on the page and it opens. No show-trace, no download step, no sign-up.',
+        body: 'Drop a trace.zip on the page and it opens. Drop the playwright-report artifact of a CI run as downloaded, and pick the trace you need from its tests. No show-trace, no sign-up.',
       },
       {
         title: 'The trace stays on your machine',
@@ -211,6 +211,10 @@ export const SOLUTIONS: Solution[] = [
       {
         q: 'Can I open a Playwright trace online without installing anything?',
         a: 'Yes. Drop a trace.zip on the viewer and it opens in your browser, with no install, no account, and nothing to configure.',
+      },
+      {
+        q: 'Can I open the traces of a downloaded Playwright HTML report?',
+        a: 'Yes. Drop the zip of the report, such as the playwright-report artifact downloaded from GitHub Actions, without unzipping it. The viewer lists every trace in it with the test\'s status, failures first, and opens the one you pick.',
       },
       {
         q: 'Is my trace uploaded to kinora?',

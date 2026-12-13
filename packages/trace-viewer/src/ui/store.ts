@@ -1,6 +1,7 @@
 import type { ActionEntry, ContextEntry } from '@isomorphic/trace/entries'
 import type { StackFrame } from '@trace/trace'
 import type { LocatorMatches } from './lib/locatorMatch'
+import type { ReportArchive, ReportOutcome, ReportTrace } from './lib/report'
 import type { Snapshot, SnapshotTab } from './lib/snapshots'
 import type { TimeRange } from './lib/timeline'
 import { buildActionTree, nextActionByStartTime, TraceModel } from '@isomorphic/trace/traceModel'
@@ -55,7 +56,8 @@ export const DETAIL_TABS = ['source', 'call', 'locator', 'log', 'network', 'atta
 export type DetailTab = typeof DETAIL_TABS[number]
 const DETAIL_TAB_KEY = 'kinora-tv-detail-tab'
 
-type Status = 'idle' | 'loading' | 'ready' | 'error'
+// `report`: a zipped Playwright HTML report is open and lists its traces.
+type Status = 'idle' | 'loading' | 'report' | 'ready' | 'error'
 type LoadErrorKind = 'generic' | 'unsupported-trace-version' | 'file-url'
 
 interface SourceReveal {
@@ -74,6 +76,14 @@ const errorKind = ref<LoadErrorKind>('generic')
 const traceUri = ref('')
 // Display name for a trace opened from disk; remote traces show their URL instead.
 const traceName = ref('')
+const loadingLabel = ref('Loading trace…')
+// Kinora addition: the zipped HTML report a dropped file turned out to be, kept while its traces are browsed.
+const report = shallowRef<{ name: string, archive: ReportArchive } | null>(null)
+const openingReportTrace = ref<string | null>(null)
+const reportError = ref('')
+// Kept here so the list comes back filtered after a trace was opened from it.
+const reportOutcome = ref<ReportOutcome | 'all'>('all')
+const reportQuery = ref('')
 const model = shallowRef<TraceModel | null>(null)
 const collapsed = ref<Set<string>>(new Set())
 const selectedId = ref<string | null>(null)
@@ -284,6 +294,7 @@ async function load(uri: string, name = ''): Promise<void> {
   stopPlay()
   hoveredActionId.value = null
   status.value = 'loading'
+  loadingLabel.value = 'Loading trace…'
   loadProgress.value = null
   errorKind.value = 'generic'
   traceUri.value = uri
@@ -360,18 +371,109 @@ function isUnsupportedTraceVersion(message: string): boolean {
 let objectUrl: string | null = null
 let objectName = ''
 
+let fileGeneration = 0
+
+// A dropped, picked, pasted or posted file: a zipped HTML report lists its traces, anything else opens as a trace.
 async function loadFile(file: File): Promise<void> {
+  const generation = ++fileGeneration
+  ++loadGeneration
+  stopPlay()
+  status.value = 'loading'
+  loadingLabel.value = 'Opening file…'
+  loadProgress.value = null
+  let archive: ReportArchive | null
+  try {
+    const { openReportArchive } = await import('./lib/report')
+    archive = await openReportArchive(file)
+  }
+  catch (err: any) {
+    if (generation === fileGeneration) {
+      errorKind.value = 'generic'
+      errorMessage.value = err?.message ?? String(err)
+      status.value = 'error'
+    }
+    return
+  }
+  if (generation !== fileGeneration) {
+    void archive?.close()
+    return
+  }
+  if (!archive) {
+    closeReport()
+    await openTraceFile(file)
+    return
+  }
+  closeReport()
+  report.value = { name: file.name, archive }
+  reportOutcome.value = 'all'
+  reportQuery.value = ''
+  const url = new URL(location.href)
+  url.searchParams.delete('trace')
+  url.searchParams.delete('action')
+  history.pushState({ report: true }, '', url)
+  showReport()
+}
+
+function closeReport(): void {
+  void report.value?.archive.close()
+  report.value = null
+  reportError.value = ''
+}
+
+function showReport(): void {
+  ++loadGeneration
+  stopPlay()
+  model.value = null
+  traceUri.value = ''
+  traceName.value = report.value?.name ?? ''
+  selectedId.value = null
+  hoveredActionId.value = null
+  status.value = 'report'
+}
+
+// The "Back to report" button: a new history entry, so Back returns to the trace.
+function backToReport(): void {
+  if (!report.value)
+    return
+  const url = new URL(location.href)
+  url.searchParams.delete('trace')
+  url.searchParams.delete('action')
+  history.pushState({ report: true }, '', url)
+  showReport()
+}
+
+async function openReportTrace(trace: ReportTrace): Promise<void> {
+  const current = report.value
+  if (!current || openingReportTrace.value)
+    return
+  openingReportTrace.value = trace.id
+  reportError.value = ''
+  try {
+    const file = await current.archive.extract(trace)
+    if (report.value === current && status.value === 'report')
+      void openTraceFile(file, trace.title)
+  }
+  catch (err: any) {
+    if (report.value === current)
+      reportError.value = err?.message ?? String(err)
+  }
+  finally {
+    openingReportTrace.value = null
+  }
+}
+
+async function openTraceFile(file: File, name = file.name): Promise<void> {
   if (objectUrl)
     URL.revokeObjectURL(objectUrl)
   objectUrl = URL.createObjectURL(file)
-  objectName = file.name
+  objectName = name
   // Like upstream: a reload must not bring back the trace that was open before the drop, and Back
   // returns to it. A `blob:` trace param is ignored on load, since it dies with the page.
   const url = new URL(location.href)
   url.searchParams.set('trace', objectUrl)
   url.searchParams.delete('action')
   history.pushState({}, '', url)
-  await load(objectUrl, file.name)
+  await load(objectUrl, name)
 }
 
 // The `?trace=` to open on boot or on history navigation.
@@ -390,6 +492,8 @@ function openFromHistory(): void {
     void load(objectUrl, objectName)
   else if (param && !param.startsWith('blob:'))
     void load(param)
+  else if (!param && history.state?.report && report.value)
+    showReport()
   else
     close()
 }
@@ -847,6 +951,14 @@ export function useTraceStore() {
     errorKind,
     traceUri,
     traceName,
+    loadingLabel,
+    report,
+    reportError,
+    reportOutcome,
+    reportQuery,
+    openingReportTrace,
+    openReportTrace,
+    backToReport,
     model,
     items,
     visibleItems,

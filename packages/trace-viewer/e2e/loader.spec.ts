@@ -96,7 +96,7 @@ test('a pasted trace replaces ?trace= in the history, and Back reopens the previ
   // The in-memory trace is gone after a reload: the drop zone shows instead of a fetch error.
   await page.goForward()
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Choose trace.zip' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Choose a ZIP' })).toBeVisible()
   await expect(page.getByText('Failed to load trace')).toHaveCount(0)
 })
 

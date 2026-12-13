@@ -43,13 +43,13 @@ function openDemo(): void {
         Open a Playwright trace
       </h1>
       <p class="mt-2 max-w-sm text-pretty text-sm text-muted-foreground">
-        Drag a <code class="font-mono text-[13px]">trace.zip</code> anywhere on this page, or pick one below.
+        Drag a <code class="font-mono text-[13px]">trace.zip</code> anywhere on this page, or the zipped HTML report of a CI run to pick one of its traces.
       </p>
     </template>
 
     <div class="flex flex-wrap items-center justify-center gap-3" :class="compact ? '' : 'mt-6'">
       <Button data-testid="choose-trace" @click="input?.click()">
-        Choose trace.zip
+        Choose a ZIP
       </Button>
       <Button variant="outline" data-testid="open-demo" @click="openDemo">
         Open a demo trace

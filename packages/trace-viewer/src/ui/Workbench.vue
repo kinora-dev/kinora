@@ -4,11 +4,12 @@ import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMe
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@kinora/ui/resizable'
 import { colorMode } from '@kinora/ui/theme'
 import { TooltipProvider } from '@kinora/ui/tooltip'
-import { Download, Loader2, Monitor, Moon, PanelBottom, PanelRight, Settings, Sun } from '@lucide/vue'
+import { ArrowLeft, Download, Loader2, Monitor, Moon, PanelBottom, PanelRight, Settings, Sun } from '@lucide/vue'
 import { useEventListener, useStorage } from '@vueuse/core'
 import { computed, onMounted } from 'vue'
 import ActionsList from './components/ActionsList.vue'
 import DetailTabs from './components/DetailTabs.vue'
+import ReportTraceList from './components/ReportTraceList.vue'
 import SnapshotPlayer from './components/SnapshotPlayer.vue'
 import Timeline from './components/Timeline.vue'
 import TraceDropZone from './components/TraceDropZone.vue'
@@ -92,7 +93,7 @@ onMounted(() => {
         class="absolute inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm"
       >
         <div class="pointer-events-none rounded-xl border-2 border-dashed border-signal px-10 py-8 text-sm font-medium">
-          Drop trace.zip to open it
+          Drop a trace or a report ZIP to open it
         </div>
       </div>
       <!-- global top bar -->
@@ -106,6 +107,16 @@ onMounted(() => {
           </span>
         </div>
         <div class="ml-auto flex items-center gap-1">
+          <button
+            v-if="store.report.value && store.status.value !== 'report'"
+            type="button"
+            data-testid="back-to-report"
+            class="mr-1 flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            @click="store.backToReport()"
+          >
+            <ArrowLeft class="size-3.5" />
+            Report
+          </button>
           <button
             v-if="store.status.value === 'ready' && store.traceUri.value"
             type="button"
@@ -158,10 +169,11 @@ onMounted(() => {
 
       <!-- empty / loading / error -->
       <TraceDropZone v-if="store.status.value === 'idle'" />
+      <ReportTraceList v-else-if="store.status.value === 'report'" />
       <div v-else-if="store.status.value === 'loading'" class="flex flex-col items-center justify-center gap-3 text-sm text-muted-foreground">
         <div class="flex items-center gap-2">
           <Loader2 class="size-4 animate-spin" />
-          Loading trace…
+          {{ store.loadingLabel.value }}
         </div>
         <div
           v-if="loadPercent !== undefined"

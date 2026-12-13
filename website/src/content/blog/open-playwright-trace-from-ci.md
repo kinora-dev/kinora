@@ -2,6 +2,7 @@
 title: "How to open a Playwright trace from a CI run"
 description: A test failed in CI and Playwright recorded a trace. Here is how to get that trace.zip out of CI and open it, why the downloaded HTML report refuses to show it, and which trace mode records the attempt you actually need.
 date: 2026-11-26
+updatedDate: 2026-12-13
 tags:
   - playwright
   - testing
@@ -78,6 +79,8 @@ The usual reflex after unzipping is to double-click `index.html`. The report ope
 
 The trace viewer reads the zip through a service worker, and browsers do not run service workers on `file://` pages. The report has to be served over HTTP, which is what `npx playwright show-report` does. The same goes for a report published to static hosting: it works over https, not from a copy on disk.
 
+Or skip the unzip: the [online trace viewer](/playwright-trace-viewer-online) takes the downloaded artifact as is. Drop the zip on it, it lists every trace of the report with the test's status, and opens the one you pick. The zip is read in your browser, not uploaded.
+
 ## Opening a single trace.zip
 
 When all you have is the zip, there are two ways in:
@@ -128,14 +131,14 @@ Traces stay with their runs. A test's history links to each past run, and its tr
 
 For traces that never went through CI, there are two more ways in, neither of which needs an account:
 
-- the [online trace viewer](/playwright-trace-viewer-online) opens a local `trace.zip` in your browser, read locally like trace.playwright.dev;
+- the [online trace viewer](/playwright-trace-viewer-online) opens a local `trace.zip` in your browser, read locally like trace.playwright.dev, and also takes a zipped HTML report;
 - the [desktop app](https://docs.kinora.dev/guides/desktop/) opens a `trace.zip` from your file manager. Signed in, it can also re-run a failing test from your dashboard locally, with your repo's own Playwright, and open the trace it produces.
 
 ## The short version
 
 1. Use `trace: 'retain-on-failure'` in CI, so the failed attempt is always recorded.
 2. Upload the report with `if: ${{ !cancelled() }}`.
-3. Open a downloaded report with `npx playwright show-report`, never from `file://`.
+3. Open a downloaded report with `npx playwright show-report` or drop its zip on the [online viewer](/playwright-trace-viewer-online), never from `file://`.
 4. If you will want that trace in a week, keep it next to the test's history, not in an artifact that expires.
 
 ## Try it

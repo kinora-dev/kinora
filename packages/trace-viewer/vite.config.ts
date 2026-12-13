@@ -56,6 +56,8 @@ export default defineConfig(({ command }) => ({
     __KINORA_RELEASE__: JSON.stringify(release),
   },
   resolve: { alias },
+  // Only reached through the lazy report loader: without this, its first use makes the dev server reload the page.
+  optimizeDeps: { include: ['@zip.js/zip.js/lib/zip-no-worker-inflate.js'] },
   build: {
     outDir: 'dist',
     // Maps emitted only for the Sentry upload; the plugin deletes them after, so none ship to users.
