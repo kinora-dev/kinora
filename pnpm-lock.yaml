@@ -271,10 +271,10 @@ importers:
         specifier: ^8.5.0
         version: 8.5.0
       '@trpc/client':
-        specifier: ^11.36.14
+        specifier: ^11.36.15
         version: 11.36.15(@trpc/server@11.36.15(typescript@6.0.3))(typescript@6.0.3)
       '@trpc/server':
-        specifier: ^11.36.14
+        specifier: ^11.36.15
         version: 11.36.15(typescript@6.0.3)
       electron-updater:
         specifier: ^6.8.11
@@ -421,7 +421,7 @@ importers:
         specifier: ^11.27.0
         version: 11.27.0
       '@trpc/server':
-        specifier: ^11.36.14
+        specifier: ^11.36.15
         version: 11.36.15(typescript@6.0.3)
       better-auth:
         specifier: ^1.7.30
@@ -737,7 +737,7 @@ importers:
         specifier: ^11.27.0
         version: 11.27.0(vue@3.5.47(typescript@6.0.3))
       '@trpc/client':
-        specifier: ^11.36.14
+        specifier: ^11.36.15
         version: 11.36.15(@trpc/server@11.36.15(typescript@6.0.3))(typescript@6.0.3)
       '@vueuse/core':
         specifier: ^15.1.0
@@ -789,7 +789,7 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       '@trpc/server':
-        specifier: ^11.36.14
+        specifier: ^11.36.15
         version: 11.36.15(typescript@6.0.3)
       '@types/node':
         specifier: ^26.6.12
