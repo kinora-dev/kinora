@@ -412,8 +412,8 @@ importers:
         specifier: ^0.9.1
         version: 0.9.1(hono@5.0.2)(zod@4.6.7)
       '@polar-sh/better-auth':
-        specifier: ^3.0.1
-        version: 3.0.1(@opentelemetry/api@1.10.0)(@polar-sh/sdk@1.6.0(@opentelemetry/api@1.10.0))(@stripe/react-stripe-js@5.6.1(@stripe/stripe-js@8.11.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stripe/stripe-js@8.11.0)(better-auth@1.7.30(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3)))(react@19.3.1)(zod@4.6.7)
+        specifier: ^3.0.2
+        version: 3.0.2(@opentelemetry/api@1.10.0)(@polar-sh/sdk@1.6.0(@opentelemetry/api@1.10.0))(@stripe/react-stripe-js@5.6.1(@stripe/stripe-js@8.11.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stripe/stripe-js@8.11.0)(better-auth@1.7.30(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3)))(react@19.3.1)(zod@4.6.7)
       '@polar-sh/sdk':
         specifier: ^1.6.0
         version: 1.6.0(@opentelemetry/api@1.10.0)
@@ -728,8 +728,8 @@ importers:
         specifier: ^1.91.0
         version: 1.91.0(vue@3.5.47(typescript@6.0.3))
       '@polar-sh/better-auth':
-        specifier: ^3.0.1
-        version: 3.0.1(@opentelemetry/api@1.10.0)(@polar-sh/sdk@1.6.0(@opentelemetry/api@1.10.0))(@stripe/react-stripe-js@5.6.1(@stripe/stripe-js@8.11.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stripe/stripe-js@8.11.0)(better-auth@1.7.30(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3)))(react@19.3.1)(zod@4.6.7)
+        specifier: ^3.0.2
+        version: 3.0.2(@opentelemetry/api@1.10.0)(@polar-sh/sdk@1.6.0(@opentelemetry/api@1.10.0))(@stripe/react-stripe-js@5.6.1(@stripe/stripe-js@8.11.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stripe/stripe-js@8.11.0)(better-auth@1.7.30(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3)))(react@19.3.1)(zod@4.6.7)
       '@polar-sh/sdk':
         specifier: ^1.6.0
         version: 1.6.0(@opentelemetry/api@1.10.0)
@@ -2154,12 +2154,12 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@polar-sh/adapter-utils@1.1.2':
-    resolution: {integrity: sha512-oVyq9VlCvVhC4WHJzujx0NVSTIazjib0jSST8467yqfDxQOgwcMWiiUhajIJlyF79I075mQnWPisuzzm5RnvSQ==}
+  '@polar-sh/adapter-utils@1.2.0':
+    resolution: {integrity: sha512-Us8jxLpRZHP7Ng3MOa5tpFynqn6EhQTYmyvQmns3VuxzU4seHaoX49DTEcCNbMapTBwHiof77O0AnCss330eZQ==}
     engines: {node: '>=24'}
 
-  '@polar-sh/better-auth@3.0.1':
-    resolution: {integrity: sha512-shDgV9wJXkxLOUN+Sf9tmL7BZCesfxsX2nmJIjf3KuKDcGIgDyQDNBwGqE0M22HgyARQL5/yavHjuUUoQfKMwg==}
+  '@polar-sh/better-auth@3.0.2':
+    resolution: {integrity: sha512-uVHPa2CELz5N3D7gXIfet3zaVwffO8vgD32ctxSeYv40Uvogv7shFmzkU1JHBOnXf7vJIJcO0y2OEXuoVm8Q3w==}
     engines: {node: '>=24'}
     peerDependencies:
       '@polar-sh/sdk': ^1.6.0
@@ -8208,7 +8208,7 @@ snapshots:
     dependencies:
       playwright: 1.66.0
 
-  '@polar-sh/adapter-utils@1.1.2(@opentelemetry/api@1.10.0)':
+  '@polar-sh/adapter-utils@1.2.0(@opentelemetry/api@1.10.0)':
     dependencies:
       '@polar-sh/sdk': 1.6.0(@opentelemetry/api@1.10.0)
       zod: 4.6.7
@@ -8220,9 +8220,9 @@ snapshots:
       - '@opentelemetry/sdk-trace'
       - ioredis
 
-  '@polar-sh/better-auth@3.0.1(@opentelemetry/api@1.10.0)(@polar-sh/sdk@1.6.0(@opentelemetry/api@1.10.0))(@stripe/react-stripe-js@5.6.1(@stripe/stripe-js@8.11.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stripe/stripe-js@8.11.0)(better-auth@1.7.30(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3)))(react@19.3.1)(zod@4.6.7)':
+  '@polar-sh/better-auth@3.0.2(@opentelemetry/api@1.10.0)(@polar-sh/sdk@1.6.0(@opentelemetry/api@1.10.0))(@stripe/react-stripe-js@5.6.1(@stripe/stripe-js@8.11.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stripe/stripe-js@8.11.0)(better-auth@1.7.30(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3)))(react@19.3.1)(zod@4.6.7)':
     dependencies:
-      '@polar-sh/adapter-utils': 1.1.2(@opentelemetry/api@1.10.0)
+      '@polar-sh/adapter-utils': 1.2.0(@opentelemetry/api@1.10.0)
       '@polar-sh/checkout': 0.6.1(@stripe/react-stripe-js@5.6.1(@stripe/stripe-js@8.11.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stripe/stripe-js@8.11.0)(react@19.3.1)
       '@polar-sh/sdk': 1.6.0(@opentelemetry/api@1.10.0)
       better-auth: 1.7.30(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3))
