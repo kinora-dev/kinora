@@ -391,14 +391,14 @@ importers:
   packages/server:
     dependencies:
       '@aws-sdk/client-s3':
-        specifier: ^3.1190.0
-        version: 3.1190.0
+        specifier: ^3.1191.0
+        version: 3.1191.0
       '@aws-sdk/lib-storage':
-        specifier: ^3.1190.0
-        version: 3.1190.0(@aws-sdk/client-s3@3.1190.0)
+        specifier: ^3.1191.0
+        version: 3.1191.0(@aws-sdk/client-s3@3.1191.0)
       '@aws-sdk/s3-request-presigner':
-        specifier: ^3.1190.0
-        version: 3.1190.0
+        specifier: ^3.1191.0
+        version: 3.1191.0
       '@better-auth/api-key':
         specifier: ^1.7.30
         version: 1.7.30(@better-auth/core@1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.2)(better-auth@1.7.30(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3)))(better-call@1.4.6(zod@4.6.7))
@@ -972,8 +972,8 @@ packages:
     resolution: {integrity: sha512-AIjpFxaRHjfiRFWpGUWiz6sssKaP0FR0Ehfkldf0xFaETvuhW/9cGN2x10wJfgiABLu8Evt9w8v/xMZe1uYLtQ==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/client-s3@3.1190.0':
-    resolution: {integrity: sha512-CwgTzWC+HDZ02EoHZlad2caiRhXHbcrjrOKq9EeXYAXMqPrmUepiX5d7S+2LxEbYOeb2GPPK/Xo31GzPl7T6aQ==}
+  '@aws-sdk/client-s3@3.1191.0':
+    resolution: {integrity: sha512-P8vbRsMynHwmgSWOb2KyeMafPQojhhmHoZw03LfOJCOT5yz/Zt2Zh3oei7aOsSAiS4mfoF2uP+2Uz1Y4oVYOLA==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/core@3.982.0':
@@ -1012,11 +1012,11 @@ packages:
     resolution: {integrity: sha512-wMvbYSHIyQvLtcS9Dx55lymsozuVpk9kuePufEGwrqYN0uTCwDS6BcHVRhQ4+QAi8CsfFI2sDCxeXHYqSn1NoA==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/lib-storage@3.1190.0':
-    resolution: {integrity: sha512-zKYW5xs0txiCBBeW9Ei65nomdH4DkAxml4aO0ITzYul50jmlu0tF573RIBgyWj1ZBeCubEWjE5wwaz7xgTtxTw==}
+  '@aws-sdk/lib-storage@3.1191.0':
+    resolution: {integrity: sha512-f6J1dU7myzZ+2tSJNhuwL7mjtNvYKXIl0r2dLyTy8yazxZHzJExsigqsrIslSBTVxbdLDg7fdbzcWSpaq0IqQQ==}
     engines: {node: '>=20.0.0'}
     peerDependencies:
-      '@aws-sdk/client-s3': ^3.1190.0
+      '@aws-sdk/client-s3': ^3.1191.0
 
   '@aws-sdk/middleware-sdk-s3@3.972.96':
     resolution: {integrity: sha512-I9pJing7wUZxB/5eZfLaQPbRFC2sdVOh1bT7WnNTT+myP/i5/LVViRu6gqIxwQ/YQJhOvk7AVfTgtNWHxh1B5w==}
@@ -1026,8 +1026,8 @@ packages:
     resolution: {integrity: sha512-mm5NRqdrkctAsvqXEBxcNXTTR8MtsW59N/7ieLUf1a5S0vcV774a9pUB+iTmwVXRKy01p25ftIN3lLXlrdsPnA==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/s3-request-presigner@3.1190.0':
-    resolution: {integrity: sha512-6iuw4vl6dgNzGG2JbOwggli2PalH1KJwSF7s1jBmwhnVQ2aPEaxUQnwrxoOo4UxAVe/k/D4qpl5jhfFzBpicVQ==}
+  '@aws-sdk/s3-request-presigner@3.1191.0':
+    resolution: {integrity: sha512-dmSeXU2BNN5s14b/Lk3bWOPST201M0BWJB+4SwPR2DUBL2WYhm7Iu3O96srg4ql+EeX70rL+el81X0gMUQCXpQ==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/signature-v4-multi-region@3.996.53':
@@ -6915,7 +6915,7 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
-  '@aws-sdk/client-s3@3.1190.0':
+  '@aws-sdk/client-s3@3.1191.0':
     dependencies:
       '@aws-sdk/checksums': 3.1002.10
       '@aws-sdk/core': 3.982.0
@@ -7025,9 +7025,9 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
-  '@aws-sdk/lib-storage@3.1190.0(@aws-sdk/client-s3@3.1190.0)':
+  '@aws-sdk/lib-storage@3.1191.0(@aws-sdk/client-s3@3.1191.0)':
     dependencies:
-      '@aws-sdk/client-s3': 3.1190.0
+      '@aws-sdk/client-s3': 3.1191.0
       '@smithy/core': 3.42.0
       '@smithy/types': 4.21.0
       buffer: 5.6.0
@@ -7055,7 +7055,7 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
-  '@aws-sdk/s3-request-presigner@3.1190.0':
+  '@aws-sdk/s3-request-presigner@3.1191.0':
     dependencies:
       '@aws-sdk/core': 3.982.0
       '@aws-sdk/signature-v4-multi-region': 3.996.53
