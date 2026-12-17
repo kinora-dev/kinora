@@ -265,8 +265,8 @@ importers:
         specifier: workspace:*
         version: link:../ui
       '@lucide/vue':
-        specifier: ^1.92.0
-        version: 1.92.0(vue@3.5.47(typescript@6.0.3))
+        specifier: ^1.93.0
+        version: 1.93.0(vue@3.5.47(typescript@6.0.3))
       '@sentry/electron':
         specifier: ^8.5.0
         version: 8.5.0
@@ -524,8 +524,8 @@ importers:
         specifier: ^1.2.5
         version: 1.2.5
       '@lucide/vue':
-        specifier: ^1.92.0
-        version: 1.92.0(vue@3.5.47(typescript@6.0.3))
+        specifier: ^1.93.0
+        version: 1.93.0(vue@3.5.47(typescript@6.0.3))
       '@sentry/vue':
         specifier: ^11.27.0
         version: 11.27.0(vue@3.5.47(typescript@6.0.3))
@@ -597,8 +597,8 @@ importers:
         specifier: workspace:*
         version: link:../core
       '@lucide/vue':
-        specifier: ^1.92.0
-        version: 1.92.0(vue@3.5.47(typescript@6.0.3))
+        specifier: ^1.93.0
+        version: 1.93.0(vue@3.5.47(typescript@6.0.3))
       '@tanstack/vue-table':
         specifier: ^9.3.1
         version: 9.3.1(vue@3.5.47(typescript@6.0.3))
@@ -725,8 +725,8 @@ importers:
         specifier: workspace:*
         version: link:../ui
       '@lucide/vue':
-        specifier: ^1.92.0
-        version: 1.92.0(vue@3.5.47(typescript@6.0.3))
+        specifier: ^1.93.0
+        version: 1.93.0(vue@3.5.47(typescript@6.0.3))
       '@polar-sh/better-auth':
         specifier: ^3.0.2
         version: 3.0.2(@opentelemetry/api@1.10.0)(@polar-sh/sdk@1.6.0(@opentelemetry/api@1.10.0))(@stripe/react-stripe-js@5.6.1(@stripe/stripe-js@8.11.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stripe/stripe-js@8.11.0)(better-auth@1.7.30(@opentelemetry/api@1.10.0)(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(knex@3.3.0(pg@8.23.1)(supports-color@10.2.2))(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@6.0.3)))(react@19.3.1)(zod@4.6.7)
@@ -1682,8 +1682,8 @@ packages:
   '@lezer/xml@1.0.6':
     resolution: {integrity: sha512-CdDwirL0OEaStFue/66ZmFSeppuL6Dwjlk8qk153mSQwiSH/Dlri4GNymrNWnUmPl2Um7QfV1FO9KFUyX3Twww==}
 
-  '@lucide/vue@1.92.0':
-    resolution: {integrity: sha512-g37eh1FB/kEze7/wMzWtlugd/sbYkFN2mvSMARAP+ecpo0PdzA2MnazH/9VoE1kp01nedh4Nc5OYnbMGSO689Q==}
+  '@lucide/vue@1.93.0':
+    resolution: {integrity: sha512-HAXDK6MXfZ7LZHb/+7U+ILW9u6fbupeJY+gjXE4welm8mJqSK5ahlmOok+9jmCxCLVchJc6ZnYlY8UcysAduUw==}
     peerDependencies:
       vue: '>=3.0.1'
 
@@ -7776,7 +7776,7 @@ snapshots:
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.13
 
-  '@lucide/vue@1.92.0(vue@3.5.47(typescript@6.0.3))':
+  '@lucide/vue@1.93.0(vue@3.5.47(typescript@6.0.3))':
     dependencies:
       vue: 3.5.47(typescript@6.0.3)
 
