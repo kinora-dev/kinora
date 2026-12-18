@@ -195,8 +195,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@lucide/astro':
-        specifier: ^1.93.0
-        version: 1.93.0(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+        specifier: ^1.94.0
+        version: 1.94.0(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -654,8 +654,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@lucide/astro@1.93.0':
-    resolution: {integrity: sha512-xx6JThXuBxQGQX+9pMUkY5ZDYTVssKEWjweUL86iHeezgqe0nIyCWE/IQLprHH/+d6MiZ1tUHE8qi4zo4ntcrA==}
+  '@lucide/astro@1.94.0':
+    resolution: {integrity: sha512-IxPpJb8+VLsVE4QSdopw4l7LEI33bswumRWDDArpnrJhfriVt86OsQSSU0Mv5qTBiNOt5rVGNgPHLM0K05PiUw==}
     peerDependencies:
       astro: ^4 || ^5 || ^6 || ^7
 
@@ -2472,7 +2472,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@lucide/astro@1.93.0(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
+  '@lucide/astro@1.94.0(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       astro: 7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
 
