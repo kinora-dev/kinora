@@ -19,7 +19,7 @@
     "@kinora/ui": "workspace:*",
     "@lucide/vue": "^1.93.0",
     "@polar-sh/better-auth": "^3.0.2",
-    "@polar-sh/sdk": "^1.7.0",
+    "@polar-sh/sdk": "^1.8.0",
     "@sentry/vue": "^11.27.0",
     "@trpc/client": "^11.36.15",
     "@vueuse/core": "^15.1.0",
