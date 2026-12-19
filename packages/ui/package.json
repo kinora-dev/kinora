@@ -23,7 +23,7 @@
     "test:visual:update": "node scripts/visual.mjs --update-snapshots"
   },
   "peerDependencies": {
-    "vue": "^3.5.47"
+    "vue": "^3.5.48"
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
@@ -49,7 +49,7 @@
     "typescript": "~6.0.3",
     "vite": "^8.4.4",
     "vitest": "^5.1.2",
-    "vue": "^3.5.47",
+    "vue": "^3.5.48",
     "vue-tsc": "^3.4.3"
   }
 }
