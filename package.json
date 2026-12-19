@@ -1,7 +1,7 @@
 {
   "name": "kinora",
   "type": "module",
-  "version": "0.30.0",
+  "version": "0.31.0",
   "private": true,
   "packageManager": "pnpm@12.30.1",
   "description": "A dashboard for your Playwright reports, across projects and over time",
