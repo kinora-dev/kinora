@@ -603,11 +603,11 @@ importers:
         specifier: ^9.3.1
         version: 9.3.1(vue@3.5.48(typescript@6.0.3))
       '@unovis/ts':
-        specifier: ^1.8.1
-        version: 1.8.1(react@19.3.1)
+        specifier: ^1.9.0
+        version: 1.9.0(react@19.3.1)
       '@unovis/vue':
-        specifier: ^1.8.1
-        version: 1.8.1(@unovis/ts@1.8.1(react@19.3.1))(vue@3.5.48(typescript@6.0.3))
+        specifier: ^1.9.0
+        version: 1.9.0(@unovis/ts@1.9.0(react@19.3.1))(vue@3.5.48(typescript@6.0.3))
       '@vueuse/core':
         specifier: ^15.1.0
         version: 15.1.0(vue@3.5.48(typescript@6.0.3))
@@ -2979,13 +2979,13 @@ packages:
   '@unovis/graphlibrary@2.2.0-3':
     resolution: {integrity: sha512-ReEjk/cDih+q+z0U0EluHpPWlfj31v+nIglmfCNUuNuTv5FtGOKTYHbUSISX6SxHR1RZMLfP/kNniPr0H9KRIw==}
 
-  '@unovis/ts@1.8.1':
-    resolution: {integrity: sha512-PQHaRc38OQOaPnaS2TjyUMup+knpu/134JcWOQ451zX/GRETHEuUfZxUHRqeLULhXDcQn2umTaMyExI6zegOdA==}
+  '@unovis/ts@1.9.0':
+    resolution: {integrity: sha512-oL5dQMiFkyZKjptyNX7kYXG/8wh5VAUgVmhZEFGT1u0+9l8qe+7sX3vJSCuaMTgMVyWm2RW2Mfmq5r253M6h2g==}
 
-  '@unovis/vue@1.8.1':
-    resolution: {integrity: sha512-Kt/HfYvIq6fJfTMXHg1rdusmd2JdzQpF6ln9EAb59n+GrVn7Qb+vscjJ5ckrCqv+AhxAbeBew1W8+tt+VmnWZQ==}
+  '@unovis/vue@1.9.0':
+    resolution: {integrity: sha512-dmVUFGe+W0Qj/dXrS6bZJBbagntOjyNP+yg+vlUVgmg7m2O/+LqNfoKjxDxu3sP9yey3MZt/iCjMia9O/6cQaQ==}
     peerDependencies:
-      '@unovis/ts': 1.8.1
+      '@unovis/ts': 1.9.0
       vue: ^3
 
   '@vitejs/plugin-vue@6.1.2':
@@ -8918,7 +8918,7 @@ snapshots:
     dependencies:
       lodash-es: 4.18.1
 
-  '@unovis/ts@1.8.1(react@19.3.1)':
+  '@unovis/ts@1.9.0(react@19.3.1)':
     dependencies:
       '@maplibre/maplibre-gl-style-spec': 26.4.1
       '@types/d3-array': 3.2.2
@@ -8987,9 +8987,9 @@ snapshots:
       - react
       - use-sync-external-store
 
-  '@unovis/vue@1.8.1(@unovis/ts@1.8.1(react@19.3.1))(vue@3.5.48(typescript@6.0.3))':
+  '@unovis/vue@1.9.0(@unovis/ts@1.9.0(react@19.3.1))(vue@3.5.48(typescript@6.0.3))':
     dependencies:
-      '@unovis/ts': 1.8.1(react@19.3.1)
+      '@unovis/ts': 1.9.0(react@19.3.1)
       vue: 3.5.48(typescript@6.0.3)
 
   '@vitejs/plugin-vue@6.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))':
