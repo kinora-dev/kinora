@@ -39,7 +39,7 @@
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "tailwindcss": "^4.3.5",
-    "tsdown": "^0.23.10",
+    "tsdown": "^0.23.11",
     "tw-animate-css": "^1.5.0",
     "typescript": "~6.0.3",
     "vite": "^8.4.4",
