@@ -1,7 +1,7 @@
 import type { IngestRun, IngestRunResult, UploadArtifactResult } from '../contracts/ingest'
 import type { CiMeta, GitMeta } from '../contracts/kinora'
 import type { ShardGroup, ShardSlot } from './shards'
-import { ingestRunResultSchema, uploadArtifactResultSchema } from '../contracts/ingest'
+import { ingestRunResultSchema, shardPlanResultSchema, uploadArtifactResultSchema } from '../contracts/ingest'
 import { pwConfigSchema } from '../contracts/playwright'
 import { isSnapshotImage } from './attachments'
 import { ingestPlaywrightReport } from './normalize'
@@ -170,6 +170,22 @@ export function createIngestClient(opts: IngestClientOptions) {
         if (!res.ok)
           throw await toIngestError(res, `kinora ingest failed (${res.status})`)
         return ingestRunResultSchema.parse(await res.json())
+      })
+    },
+
+    // The durations to balance shards with, frozen for the CI run by its first shard. Safe to retry.
+    async getShardDurations(slug: string, groupKey: string): Promise<Record<string, number>> {
+      return withRetry(async () => {
+        const res = await doFetch(`${base}/api/v1/projects/${encodeURIComponent(slug)}/shard-plan`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'authorization': auth },
+          body: JSON.stringify({ groupKey }),
+        })
+        if (res.status === 404)
+          throw new IngestError(404, 'this kinora server is too old to balance shards, update it')
+        if (!res.ok)
+          throw await toIngestError(res, `kinora shard plan failed (${res.status})`)
+        return shardPlanResultSchema.parse(await res.json()).durations
       })
     },
 

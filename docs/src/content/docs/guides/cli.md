@@ -143,6 +143,9 @@ median duration over the project's latest runs, then writes one
 [test list](https://playwright.dev/docs/test-cli#test-list) per shard, each with about the same
 total time.
 
+With the reporter on Playwright 1.62 or later, its
+[`balanceShards`](/guides/reporter/#balanced-shards) option does the same without a planning job.
+
 Plan the shards once, in a job of its own, and hand the lists to the test jobs. Two jobs computing
 their own plan could read different durations, if a run lands in between, and then skip or repeat
 tests.

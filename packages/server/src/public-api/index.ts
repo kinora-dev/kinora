@@ -2,7 +2,7 @@ import type { Context } from 'hono'
 import { randomUUID } from 'node:crypto'
 import { Readable, Transform } from 'node:stream'
 import { zValidator } from '@hono/zod-validator'
-import { countsByTagFrom, countsFromTests, detectIncident, flakyTestsOf, ingestRunSchema } from '@kinora/core'
+import { countsByTagFrom, countsFromTests, detectIncident, flakyTestsOf, ingestRunSchema, shardPlanRequestSchema } from '@kinora/core'
 import busboy from 'busboy'
 import { and, eq } from 'drizzle-orm'
 import { Hono } from 'hono'
@@ -21,6 +21,7 @@ import { sendMail } from '../lib/mailer'
 import { isTransientStorageError, storage } from '../lib/storage'
 import { pinnedKeys, pinUploadedTrace } from '../reports/quarantine'
 import { computeRegression, testsOfRun } from '../reports/regression'
+import { shardDurations } from '../reports/shard-plan'
 import { registerReadRoutes } from './read'
 import { insertTests, isGrouped, landShard, refillsLandedSlot } from './shards'
 
@@ -261,6 +262,11 @@ publicApi.post('/runs', ingestJsonLimit, zValidator('json', ingestRunSchema), as
     ...(incident && { incident }),
     ...grouped,
   }, result.replayed ? 200 : 201)
+})
+
+// A POST: the first shard to ask freezes the durations for the others.
+publicApi.post('/projects/:slug/shard-plan', ingestJsonLimit, zValidator('json', shardPlanRequestSchema), async (c) => {
+  return c.json({ durations: await shardDurations(c.get('orgId'), c.req.param('slug'), c.req.valid('json').groupKey) })
 })
 
 // undefined = no key sent; null = invalid.

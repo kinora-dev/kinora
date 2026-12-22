@@ -68,6 +68,7 @@ server with `KINORA_URL` - see [Self-hosting](/self-hosting/).
 | `uploadAttachments` | `('trace' \| 'snapshot' \| 'video' \| 'screenshot')[]` | `['trace', 'snapshot']` | Which attachment kinds to upload. `'snapshot'` is the images behind [screenshot comparisons](#screenshot-comparisons). Add `'video'` / `'screenshot'` when you run without traces. |
 | `groupKey` | `string \| false` | env `KINORA_GROUP_KEY`, then the CI run | Groups the uploads of every shard of a CI run into one run. `false` uploads each shard as its own run. See [Sharded runs](#sharded-runs). |
 | `quarantine` | `boolean` | `false` | Keeps the run green when every failure is a test quarantined in the dashboard. See [Quarantine in CI](/guides/flaky-tests/#quarantine-in-ci). |
+| `balanceShards` | `boolean` | `false` | Splits `--shard` runs by past test durations instead of test count. See [Balanced shards](#balanced-shards). |
 
 On GitHub Actions, GitLab CI and Bitbucket Pipelines, `git` and `ci` are filled from the standard
 `GITHUB_*` / `CI_*` / `BITBUCKET_*` env vars (including the repo URL, so shas link to their commit
@@ -234,10 +235,6 @@ of a run and unique per run. If a matrix runs the sharded suite once per leg (on
 say), give each leg its own `prComment.label` or `groupKey`, or their shards would fill the same
 slots.
 
-To split by duration instead of test count, plan the shards with
-[`kinora shard`](/guides/cli/#balanced-shards) and set `KINORA_SHARD=<shard>/<total>` on each
-`--test-list` job, since such a run does not record its shard.
-
 - **Until every shard landed**, the run shows as "2 of 4 shards" instead of a health, so a run
   missing shards never reads as green. Alerts wait for the last shard, then cover every shard's
   tests. The PR comment updates as each shard lands ("2 of 4 shards landed"), so a shard that
@@ -251,6 +248,40 @@ To split by duration instead of test count, plan the shards with
   on the first attempt and passes on the re-run is kept as flaky, so the re-run does not hide it,
   and the PR comment marks it "passed on re-run". Re-run results are not counted again in your
   usage.
+
+### Balanced shards
+
+Playwright's `--shard` splits a suite by test count, so one shard can draw every slow test and hold
+up the whole CI run. With `balanceShards`, the same `--shard` jobs split it by duration, from each
+test's median over the project's latest runs:
+
+```ts
+reporter: [['@kinora/reporter', { project: { slug: 'web-app' }, balanceShards: true }]]
+```
+
+It needs Playwright 1.62 or later, and nothing changes in the workflow. Each shard logs what it got:
+
+```
+[kinora] shard 2/4: 31 of 120 tests, ~95s of test time
+```
+
+- **What stays together** is what Playwright keeps together: a file, or with `fullyParallel` a
+  single test or a serial group. Before Playwright 1.65, files always stay whole. A suite with one
+  very long file cannot be balanced past that file: split it, or turn on `fullyParallel`.
+- **Every shard of a CI run uses the same durations**, frozen when the first one starts, re-runs of
+  a failed shard included. They are refreshed every few hours. Tests without history count as the
+  median of the others.
+- **A shard that cannot read them fails** before running any test, after retrying for about a
+  minute: splitting on its own could skip tests without anyone noticing. Re-run it, or set
+  `KINORA_BALANCE_SHARDS=false` for the whole CI run to go back to Playwright's split.
+- **Playwright's split is used**, with a warning, when `KINORA_TOKEN` is missing (pull requests from
+  forks) or when the CI run has no id: set `KINORA_GROUP_KEY` there, as above.
+- **It needs the reporter in the shard jobs**, so not with `--reporter=blob`, and no other reporter
+  that does its own sharding.
+
+On an older Playwright, or without the reporter, plan the shards with
+[`kinora shard`](/guides/cli/#balanced-shards) and set `KINORA_SHARD=<shard>/<total>` on each
+`--test-list` job, since such a run does not record its shard.
 
 ### Merging blob reports
 

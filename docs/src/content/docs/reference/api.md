@@ -207,6 +207,20 @@ it to [balance CI shards](/guides/cli/#balanced-shards).
 { "runs": 30, "tests": [{ "testKey": "…", "duration": 4210, "samples": 30 }] }
 ```
 
+### POST /api/v1/projects/:slug/shard-plan
+
+The durations every shard of a CI run balances with. The first call for a `groupKey` freezes them,
+later ones return the same. `durations` is empty for a project without results, or that does not
+exist yet. The reporter's [`balanceShards`](/guides/reporter/#balanced-shards) uses it.
+
+```json
+{ "groupKey": "gh-1234567890" }
+```
+
+```json
+{ "durations": { "<testKey>": 4210 } }
+```
+
 ### GET /api/v1/projects/:slug/quarantines
 
 The project's active quarantines (expired ones are left out), each with the identity of its test

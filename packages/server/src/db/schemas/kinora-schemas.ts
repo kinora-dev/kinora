@@ -153,6 +153,28 @@ export const testQuarantine = pgTable('test_quarantine', {
   unique('test_quarantine_project_key_uniq').on(table.projectId, table.testKey),
 ])
 
+// Test durations (ms, by test key) at one point in time, shared by the CI runs that start soon after.
+export const shardSnapshot = pgTable('shard_snapshot', {
+  id: text('id').primaryKey(),
+  organizationId: text('organization_id').notNull().references(() => organization.id, { onDelete: 'cascade' }),
+  projectSlug: text('project_slug').notNull(),
+  durations: jsonb('durations').$type<Record<string, number>>().notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+}, table => [
+  index('shard_snapshot_project_created_idx').on(table.organizationId, table.projectSlug, table.createdAt),
+])
+
+// The snapshot every shard of a CI run balances with (see reports/shard-plan).
+export const shardPlan = pgTable('shard_plan', {
+  organizationId: text('organization_id').notNull().references(() => organization.id, { onDelete: 'cascade' }),
+  projectSlug: text('project_slug').notNull(),
+  groupKey: text('group_key').notNull(),
+  snapshotId: text('snapshot_id').notNull().references(() => shardSnapshot.id, { onDelete: 'cascade' }),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.projectSlug, table.groupKey] }),
+  index('shard_plan_snapshot_id_idx').on(table.snapshotId),
+])
+
 // Triage of a failure cluster, keyed by its error fingerprint. Clusters themselves are computed
 // from the runs at read time; only what people decided about one is stored.
 export const clusterTriage = pgTable('cluster_triage', {

@@ -79,6 +79,11 @@ export const ingestRunResultSchema = z.object({
 })
 export type IngestRunResult = z.infer<typeof ingestRunResultSchema>
 
+export const shardPlanRequestSchema = z.object({ groupKey: z.string().min(1).max(255) })
+
+// Median duration (ms) by test key, the same for every shard of the CI run.
+export const shardPlanResultSchema = z.object({ durations: z.record(z.string(), z.number()) })
+
 export const uploadArtifactResultSchema = z.object({
   url: z.string(),
 })

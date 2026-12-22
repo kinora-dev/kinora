@@ -1,10 +1,12 @@
 import type { AttachmentKind, CiMeta, Counts, GitMeta, IngestRun, IngestRunResult, NormTest, PrCommentOption, PrReportOptions, PrStatusOption, RunInterruption } from '@kinora/core'
 import type { FullConfig, FullResult, Reporter, Suite, TestCase, TestError } from '@playwright/test/reporter'
 import type { Buffer } from 'node:buffer'
+import type { PreprocessParams } from './balance'
 import { readFileSync, statSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import process from 'node:process'
 import { a11yFromScans, artifactsToUpload, createIngestClient, createReadClient, DEFAULT_KINORA_URL, DEFAULT_UPLOAD_ATTACHMENTS, describeRetry, detectCiEnv, effectiveAttachments, flakyTestsOf, IngestError, makeTestKey, parseAxeScan, postToPr, prLegLabel, resolvePrContext, resolvePrReportOptions, resolveShardGroup, runWorkers, shardFromEnv, uploadArtifacts } from '@kinora/core'
+import { balanceShard } from './balance'
 
 export interface KinoraReporterOptions {
   /** kinora server base URL. Defaults to env KINORA_URL, then the hosted cloud. Set for self-host. */
@@ -47,6 +49,12 @@ export interface KinoraReporterOptions {
    * run and upload, so their history keeps going. Anything else that fails the run still does.
    */
   quarantine?: boolean
+  /**
+   * Split `--shard` runs by past test durations instead of test count (Playwright >= 1.62). A shard
+   * that cannot read the durations fails rather than risk skipping tests;
+   * KINORA_BALANCE_SHARDS=false goes back to Playwright's own split.
+   */
+  balanceShards?: boolean
 }
 
 // Rebuild the json-report identity (file path + title path + project) from the
@@ -156,6 +164,7 @@ const INTERRUPTION_LOG: Record<RunInterruption, string> = { interrupted: 'interr
 const INTERRUPTED_RETRY_DELAYS = [500, 1000]
 
 const QUARANTINE_TIMEOUT = 10_000
+const SHARD_PLAN_TIMEOUT = 30_000
 
 function countsOf(tests: NormTest[]): Counts {
   const counts: Counts = { total: tests.length, expected: 0, unexpected: 0, flaky: 0, skipped: 0 }
@@ -168,12 +177,46 @@ export default class KinoraReporter implements Reporter {
   private suite: Suite | undefined
   private config: FullConfig | undefined
   private hasGlobalError = false
+  private shardPlan: 'none' | 'done' | 'failed' = 'none'
 
   constructor(private readonly options: KinoraReporterOptions) {}
+
+  // Playwright's hook to choose what runs, before onBegin. Throwing here stops the run.
+  async preprocess(params: PreprocessParams): Promise<void> {
+    if (!params.config.shard || !this.balancesShards())
+      return
+    // Every fallback to Playwright's split below is one all the shards of the CI run take.
+    const token = this.options.token ?? process.env.KINORA_TOKEN
+    const group = resolveShardGroup(process.env, { groupKey: this.options.groupKey || undefined })
+    if (!token || !group) {
+      this.shardPlan = 'done'
+      console.warn(`[kinora] shards split by test count: ${token ? 'no CI run id, set KINORA_GROUP_KEY' : 'missing token (set KINORA_TOKEN)'}`)
+      return
+    }
+    try {
+      const client = createIngestClient({
+        baseUrl: this.options.url ?? process.env.KINORA_URL ?? DEFAULT_KINORA_URL,
+        token,
+        fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(SHARD_PLAN_TIMEOUT) }),
+        onRetry: info => console.warn(`[kinora] ${describeRetry(info)}`),
+      })
+      const durations = await client.getShardDurations(this.options.project.slug, group.groupKey)
+      const mine = balanceShard(params, durations, testKeyOf)
+      this.shardPlan = 'done'
+      // eslint-disable-next-line no-console -- a reporter's job is to report
+      console.log(`[kinora] shard ${params.config.shard.current}/${params.config.shard.total}: ${mine.tests} of ${mine.total} tests, ~${Math.round(mine.duration / 1000)}s of test time`)
+    }
+    catch (err) {
+      this.shardPlan = 'failed'
+      throw new Error(`[kinora] could not balance the shards: ${err instanceof Error ? err.message : err}. Splitting this shard differently from the others could skip tests, so it stops here. Re-run it, or set KINORA_BALANCE_SHARDS=false on every shard.`)
+    }
+  }
 
   onBegin(config: FullConfig, suite: Suite): void {
     this.config = config
     this.suite = suite
+    if (config.shard && this.balancesShards() && this.shardPlan === 'none')
+      console.warn(`[kinora] shards split by test count: balanceShards needs Playwright 1.62 or later (this is ${config.version})`)
   }
 
   // Errors outside a test: worker crash, global setup or teardown, maxFailures reached.
@@ -182,6 +225,9 @@ export default class KinoraReporter implements Reporter {
   }
 
   async onEnd(result: FullResult): Promise<{ status: FullResult['status'] } | undefined> {
+    // No test ran: an empty upload would count this shard as landed.
+    if (this.shardPlan === 'failed')
+      return undefined
     const url = this.options.url ?? process.env.KINORA_URL ?? DEFAULT_KINORA_URL
     const token = this.options.token ?? process.env.KINORA_TOKEN
     if (!token) {
@@ -287,6 +333,10 @@ export default class KinoraReporter implements Reporter {
     }
     console.warn(`[kinora] only quarantined tests failed, the run passes:\n${failed.map(t => `  ${describeTest(t)}`).join('\n')}`)
     return true
+  }
+
+  private balancesShards(): boolean {
+    return !!this.options.balanceShards && process.env.KINORA_BALANCE_SHARDS !== 'false'
   }
 
   private shard() {
