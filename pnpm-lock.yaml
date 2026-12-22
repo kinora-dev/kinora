@@ -530,8 +530,8 @@ importers:
         specifier: ^11.28.0
         version: 11.28.0(vue@3.5.48(typescript@6.0.3))
       '@tanstack/vue-table':
-        specifier: ^9.3.3
-        version: 9.3.3(vue@3.5.48(typescript@6.0.3))
+        specifier: ^9.3.4
+        version: 9.3.4(vue@3.5.48(typescript@6.0.3))
       '@vueuse/core':
         specifier: ^15.1.0
         version: 15.1.0(vue@3.5.48(typescript@6.0.3))
@@ -600,8 +600,8 @@ importers:
         specifier: ^1.94.0
         version: 1.94.0(vue@3.5.48(typescript@6.0.3))
       '@tanstack/vue-table':
-        specifier: ^9.3.3
-        version: 9.3.3(vue@3.5.48(typescript@6.0.3))
+        specifier: ^9.3.4
+        version: 9.3.4(vue@3.5.48(typescript@6.0.3))
       '@unovis/ts':
         specifier: ^1.9.0
         version: 1.9.0(react@19.3.1)
@@ -2694,15 +2694,15 @@ packages:
   '@tanstack/store@0.11.3':
     resolution: {integrity: sha512-/Mt3h2Qe67HmRMc5SJ+8jM2Fp7O4fBbwOlS0ujUvx34KgAvkvdLSHrJatv0PJG5fbvlDsACTawMMY4ptCpVI8w==}
 
-  '@tanstack/table-core@9.3.3':
-    resolution: {integrity: sha512-8otYA5iJCimwFp6b/gnZDPCgK8JMAfU6NM3tlAx4Oj25DX6tDQPICdXppD3OHS0Rjj+ILxpO3FFzkb6rDBsi1Q==}
+  '@tanstack/table-core@9.3.4':
+    resolution: {integrity: sha512-yx+6ujJP8WddtCbmuMAYwtAvmkTE08H+yFShBHlAFTl0CETicjZB2mcY5hWij5sy2me+1XWNTzItvLYQ4Kic0g==}
     engines: {node: '>=20'}
 
   '@tanstack/virtual-core@3.22.2':
     resolution: {integrity: sha512-z/4l0ofpCPSTQPOlKp7BEzCr0ojvKwjJ1RYadtgILUqhTM15hsRPJ5nCKCWRiphZzqT9tBJjBD+Ol81FgK+PCg==}
 
-  '@tanstack/vue-table@9.3.3':
-    resolution: {integrity: sha512-NmUKEI8rogK54UVbzKCwhkgJzrwF7Sr1XABXnSqTZNZZVXjqek8Eg8ewn0UbNrPGDaQIWftC8YbQTcJQs7Vr1g==}
+  '@tanstack/vue-table@9.3.4':
+    resolution: {integrity: sha512-zJ+9RapQ4D4LXZR0DdmFHzM9QhhqUV9aW2jv86k1YaJgju70aNICyWSWkn7IlXsOK3Gd3zHv3KgaLGF0rF/Trg==}
     engines: {node: '>=20'}
     peerDependencies:
       vue: '>=3.2'
@@ -8598,16 +8598,16 @@ snapshots:
 
   '@tanstack/store@0.11.3': {}
 
-  '@tanstack/table-core@9.3.3':
+  '@tanstack/table-core@9.3.4':
     dependencies:
       '@tanstack/store': 0.11.3
 
   '@tanstack/virtual-core@3.22.2': {}
 
-  '@tanstack/vue-table@9.3.3(vue@3.5.48(typescript@6.0.3))':
+  '@tanstack/vue-table@9.3.4(vue@3.5.48(typescript@6.0.3))':
     dependencies:
       '@tanstack/store': 0.11.3
-      '@tanstack/table-core': 9.3.3
+      '@tanstack/table-core': 9.3.4
       vue: 3.5.48(typescript@6.0.3)
 
   '@tanstack/vue-virtual@3.14.4(vue@3.5.48(typescript@6.0.3))':
