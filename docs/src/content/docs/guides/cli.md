@@ -207,7 +207,8 @@ reporter and `kinora upload` read it to assemble the shards into one run, as wit
 ## Quarantine
 
 `kinora quarantine` writes the tests [quarantined in the dashboard](/guides/flaky-tests/#quarantine-in-ci)
-as a Playwright test list, one line per test with its reason as a comment:
+as a Playwright test list, one line per test with its reason as a comment. To keep running them
+without failing the job, use the reporter's `quarantine` option instead.
 
 ```bash
 npx @kinora/cli quarantine --project web-app --out quarantine.txt

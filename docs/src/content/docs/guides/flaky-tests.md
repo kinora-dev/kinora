@@ -62,10 +62,36 @@ a `health` of `stable`, `flaky` or `broken` with its reason.
 
 ## Quarantine in CI
 
-Quarantining a test in the dashboard marks it everywhere kinora shows it. To keep it from failing
-your pipeline while someone stabilizes it, write the quarantine as a Playwright
+Quarantining a test in the dashboard marks it everywhere kinora shows it. To also keep it from
+failing your pipeline while someone stabilizes it, turn on `quarantine` in the
+[reporter](/guides/reporter/):
+
+```ts
+reporter: [['@kinora/reporter', { project: { slug: 'web-app' }, quarantine: true }]]
+```
+
+Quarantined tests still run and upload, so their history keeps going. When they are the only ones
+to fail, Playwright exits with a success code and the reporter names them in the log. Playwright's
+own summary still counts them as failed.
+
+The run stays failed when anything else went wrong:
+
+- another test failed, or was flaky with `failOnFlakyTests` on;
+- an error happened outside the tests (global setup or teardown, worker crash, `maxFailures`);
+- the quarantined failure kept other tests from running: the rest of its serial group, or the
+  projects that depend on it;
+- kinora could not be reached, or `KINORA_TOKEN` is missing, as on pull requests from forks.
+
+It works with [direct shard uploads](/guides/reporter/#sharded-runs), each shard deciding for
+itself. It does not with `--reporter=blob`, which replaces the reporter in the test jobs. The
+[commit status](/guides/pr-comments/#commit-status) does not take the quarantine into account: a
+quarantined test failing on the PR but not on the base branch still turns it red.
+
+### Skip them instead
+
+To leave quarantined tests out of the blocking job altogether, write the quarantine as a Playwright
 [test list](https://playwright.dev/docs/test-cli#test-list) with the [CLI](/guides/cli/#quarantine),
-then skip those tests in the blocking job and run them in one that cannot fail the pipeline:
+then run them in a job that cannot fail the pipeline:
 
 ```yaml
 - run: npx @kinora/cli quarantine --project web-app --out quarantine.txt
@@ -83,6 +109,10 @@ then skip those tests in the blocking job and run them in one that cannot fail t
 Keep running them: a quarantined test that passes again over its next runs shows up as stable,
 which tells you when to lift the quarantine. An expired quarantine is no longer listed.
 
+With [balanced shards](/guides/cli/#balanced-shards), see the [sharded workflow](/guides/cli/#with-balanced-shards).
+
+### The pinned trace
+
 Quarantining a test also pins the trace of its latest failure, or of the first failure uploaded
 after, if it has no trace yet. The test's page links to it for as long as the quarantine lasts,
 even after retention removed the run, so you can check a fix against the original failure. The
@@ -90,6 +120,4 @@ pinned trace counts toward your storage and is deleted when the quarantine is li
 
 A run also records how many workers Playwright used, shown on the run page: a test that flips
 after a change of parallelism in CI points at a race rather than at the code.
-
-With [balanced shards](/guides/cli/#balanced-shards), see the [sharded workflow](/guides/cli/#with-balanced-shards).
 

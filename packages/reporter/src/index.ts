@@ -1,10 +1,10 @@
 import type { AttachmentKind, CiMeta, Counts, GitMeta, IngestRun, IngestRunResult, NormTest, PrCommentOption, PrReportOptions, PrStatusOption, RunInterruption } from '@kinora/core'
-import type { FullConfig, FullResult, Reporter, Suite, TestCase } from '@playwright/test/reporter'
+import type { FullConfig, FullResult, Reporter, Suite, TestCase, TestError } from '@playwright/test/reporter'
 import type { Buffer } from 'node:buffer'
 import { readFileSync, statSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import process from 'node:process'
-import { a11yFromScans, artifactsToUpload, createIngestClient, DEFAULT_KINORA_URL, DEFAULT_UPLOAD_ATTACHMENTS, describeRetry, detectCiEnv, effectiveAttachments, flakyTestsOf, IngestError, makeTestKey, parseAxeScan, postToPr, prLegLabel, resolvePrContext, resolvePrReportOptions, resolveShardGroup, runWorkers, shardFromEnv, uploadArtifacts } from '@kinora/core'
+import { a11yFromScans, artifactsToUpload, createIngestClient, createReadClient, DEFAULT_KINORA_URL, DEFAULT_UPLOAD_ATTACHMENTS, describeRetry, detectCiEnv, effectiveAttachments, flakyTestsOf, IngestError, makeTestKey, parseAxeScan, postToPr, prLegLabel, resolvePrContext, resolvePrReportOptions, resolveShardGroup, runWorkers, shardFromEnv, uploadArtifacts } from '@kinora/core'
 
 export interface KinoraReporterOptions {
   /** kinora server base URL. Defaults to env KINORA_URL, then the hosted cloud. Set for self-host. */
@@ -42,6 +42,11 @@ export interface KinoraReporterOptions {
    * (GITHUB_RUN_ID / CI_PIPELINE_ID / BITBUCKET_PIPELINE_UUID). `false` uploads each shard as its own run.
    */
   groupKey?: string | false
+  /**
+   * Keep the run green when every failure is a test quarantined in the dashboard. Those tests still
+   * run and upload, so their history keeps going. Anything else that fails the run still does.
+   */
+  quarantine?: boolean
 }
 
 // Rebuild the json-report identity (file path + title path + project) from the
@@ -62,6 +67,16 @@ function identity(test: TestCase): { file: string, titlePath: string[], projectN
     suite = suite.parent
   }
   return { file, titlePath: [file, ...describes, test.title], projectName }
+}
+
+function testKeyOf(test: TestCase): string {
+  const { file, titlePath, projectName } = identity(test)
+  return makeTestKey(file, titlePath, projectName)
+}
+
+function describeTest(test: TestCase): string {
+  const { titlePath, projectName } = identity(test)
+  return [...(projectName ? [`[${projectName}]`] : []), ...titlePath].join(' › ')
 }
 
 // A JSON attachment past this size is not an axe scan worth parsing in the reporter.
@@ -92,7 +107,7 @@ function toNormTest(test: TestCase): NormTest {
   const attachments = effectiveAttachments(test.results)
   const a11y = a11yFromScans(axeScans(attachments), test.ok())
   return {
-    testKey: makeTestKey(file, titlePath, projectName),
+    testKey: testKeyOf(test),
     title: test.title,
     titlePath,
     file,
@@ -140,6 +155,8 @@ const INTERRUPTION_LOG: Record<RunInterruption, string> = { interrupted: 'interr
 // briefly so the run lands before that, rather than wait out a server restart.
 const INTERRUPTED_RETRY_DELAYS = [500, 1000]
 
+const QUARANTINE_TIMEOUT = 10_000
+
 function countsOf(tests: NormTest[]): Counts {
   const counts: Counts = { total: tests.length, expected: 0, unexpected: 0, flaky: 0, skipped: 0 }
   for (const t of tests)
@@ -150,6 +167,7 @@ function countsOf(tests: NormTest[]): Counts {
 export default class KinoraReporter implements Reporter {
   private suite: Suite | undefined
   private config: FullConfig | undefined
+  private hasGlobalError = false
 
   constructor(private readonly options: KinoraReporterOptions) {}
 
@@ -158,14 +176,25 @@ export default class KinoraReporter implements Reporter {
     this.suite = suite
   }
 
-  async onEnd(result: FullResult): Promise<void> {
+  // Errors outside a test: worker crash, global setup or teardown, maxFailures reached.
+  onError(_error: TestError): void {
+    this.hasGlobalError = true
+  }
+
+  async onEnd(result: FullResult): Promise<{ status: FullResult['status'] } | undefined> {
     const url = this.options.url ?? process.env.KINORA_URL ?? DEFAULT_KINORA_URL
     const token = this.options.token ?? process.env.KINORA_TOKEN
     if (!token) {
       console.warn('[kinora] skipping upload: missing token (set KINORA_TOKEN)')
-      return
+      return undefined
     }
+    await this.upload(result, url, token)
+    if (this.options.quarantine && result.status === 'failed' && await this.onlyQuarantinedFailed(url, token))
+      return { status: 'passed' }
+    return undefined
+  }
 
+  private async upload(result: FullResult, url: string, token: string): Promise<void> {
     const all = this.suite?.allTests() ?? []
     const interruption = interruptionOf(result.status, all, this.config?.maxFailures ?? 0)
     const tests = (interruption ? all.filter(didRun) : all).map(toNormTest)
@@ -224,6 +253,40 @@ export default class KinoraReporter implements Reporter {
       else
         console.error(`[kinora] upload failed:`, err instanceof Error ? err.message : err)
     }
+  }
+
+  // Any doubt keeps the run red: a green run must mean that everything else ran and passed.
+  private async onlyQuarantinedFailed(url: string, token: string): Promise<boolean> {
+    const all = this.suite?.allTests() ?? []
+    const failed = all.filter(t => t.outcome() === 'unexpected' || (this.config?.failOnFlakyTests && t.outcome() === 'flaky'))
+    if (!failed.length)
+      return false
+
+    let quarantined: Set<string>
+    try {
+      const client = createReadClient({ baseUrl: url, token, fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(QUARANTINE_TIMEOUT) }) })
+      quarantined = new Set((await client.getQuarantines(this.options.project.slug)).map(q => q.testKey))
+    }
+    catch (err) {
+      console.warn('[kinora] could not read quarantines, none applied:', err instanceof Error ? err.message : err)
+      return false
+    }
+
+    const isQuarantined = (t: TestCase) => quarantined.has(testKeyOf(t))
+    if (!failed.every(isQuarantined))
+      return false
+    if (this.hasGlobalError) {
+      console.warn('[kinora] only quarantined tests failed, but the run also hit an error outside its tests: it stays failed')
+      return false
+    }
+    // A failure can keep others from running: the rest of a serial group, the projects depending on it.
+    const notRun = all.filter(t => !didRun(t) && !isQuarantined(t)).length
+    if (notRun) {
+      console.warn(`[kinora] only quarantined tests failed, but they kept ${notRun} other test${notRun > 1 ? 's' : ''} from running: the run stays failed`)
+      return false
+    }
+    console.warn(`[kinora] only quarantined tests failed, the run passes:\n${failed.map(t => `  ${describeTest(t)}`).join('\n')}`)
+    return true
   }
 
   private shard() {

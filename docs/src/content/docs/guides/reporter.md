@@ -67,6 +67,7 @@ server with `KINORA_URL` - see [Self-hosting](/self-hosting/).
 | `prStatus` | `boolean \| { label? }` | off | Set a `kinora / <project>` commit status on the GitHub PR or GitLab MR pipeline, red only for tests newly failing vs the base branch. See [Commit status](/guides/pr-comments/#commit-status). |
 | `uploadAttachments` | `('trace' \| 'snapshot' \| 'video' \| 'screenshot')[]` | `['trace', 'snapshot']` | Which attachment kinds to upload. `'snapshot'` is the images behind [screenshot comparisons](#screenshot-comparisons). Add `'video'` / `'screenshot'` when you run without traces. |
 | `groupKey` | `string \| false` | env `KINORA_GROUP_KEY`, then the CI run | Groups the uploads of every shard of a CI run into one run. `false` uploads each shard as its own run. See [Sharded runs](#sharded-runs). |
+| `quarantine` | `boolean` | `false` | Keeps the run green when every failure is a test quarantined in the dashboard. See [Quarantine in CI](/guides/flaky-tests/#quarantine-in-ci). |
 
 On GitHub Actions, GitLab CI and Bitbucket Pipelines, `git` and `ci` are filled from the standard
 `GITHUB_*` / `CI_*` / `BITBUCKET_*` env vars (including the repo URL, so shas link to their commit
