@@ -439,8 +439,8 @@ importers:
         specifier: ^3.3.0
         version: 3.3.0(pg@8.23.1)(supports-color@10.2.2)
       nodemailer:
-        specifier: ^10.6.8
-        version: 10.6.8
+        specifier: ^10.6.10
+        version: 10.6.10
       pg:
         specifier: ^8.23.1
         version: 8.23.1
@@ -5415,8 +5415,8 @@ packages:
     resolution: {integrity: sha512-y/7KPRPlbPTIQqq+nXYiP3FPcnKP/9jGrMDENgjy72T2S6XhtnSjry0wbQhi7h/CR5BuR5Q4gN7zURnq9BEWIA==}
     engines: {node: '>=18'}
 
-  nodemailer@10.6.8:
-    resolution: {integrity: sha512-Z4WeCSM29G73P3h4ootS2M78AmFIqj5Th4mPT4oiJCZQr+UARQjS41qrqVGvdnt6roD341TXliqT0tuqD1Gg1A==}
+  nodemailer@10.6.10:
+    resolution: {integrity: sha512-/KBL4vgOhNpd+PHMs/OgZlRE/wcuMi1yQGqL4vewNNqmDxmnHF4QIx7fTdNEOsTpF/HWQPFVvuekno2YQNfA2Q==}
     engines: {node: '>=20.0.0'}
 
   nopt@9.0.0:
@@ -11688,7 +11688,7 @@ snapshots:
 
   node-releases@2.0.70: {}
 
-  nodemailer@10.6.8: {}
+  nodemailer@10.6.10: {}
 
   nopt@9.0.0:
     dependencies:
