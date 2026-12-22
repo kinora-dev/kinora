@@ -55,6 +55,9 @@ export const runRegressionSchema = z.object({
   // Passing tests much slower than usual on the baseline's branch, slowest change first (ms).
   // Optional: older servers omit it.
   slower: z.array(slowerTestSchema).optional(),
+  // Failing tests quarantined in the dashboard, left out of newlyFailing whatever the baseline did.
+  // Optional: older servers omit it.
+  quarantined: z.array(regressionTestSchema).optional(),
 })
 export type RunRegression = z.infer<typeof runRegressionSchema>
 

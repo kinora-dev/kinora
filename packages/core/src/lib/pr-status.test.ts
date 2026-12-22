@@ -31,6 +31,19 @@ describe('buildPrStatus', () => {
       .toMatchObject({ state: 'success', description: '10/10 passed · 1 flaky' })
   })
 
+  it('does not fail on quarantined tests, and counts them apart', () => {
+    const quarantined = [{ testKey: 'q', title: 'shaky', file: 'a.spec.ts' }]
+    const both = [...quarantined, { testKey: 'q2', title: 'shakier', file: 'a.spec.ts' }]
+    const regression = { base: 'base-branch' as const, newlyFailing: [], newlyFlaky: [], fixed: 0 }
+    expect(buildPrStatus({ ...input, regression: { ...regression, quarantined } }))
+      .toMatchObject({ state: 'success', description: 'No new failures vs main · 1 already failing · 1 quarantined · 1 flaky' })
+    expect(buildPrStatus({ ...input, regression: { ...regression, newlyFailing, quarantined } }).state).toBe('failure')
+    expect(buildPrStatus({ ...input, regression: { ...regression, base: 'none', quarantined } }))
+      .toMatchObject({ state: 'failure', description: '1 failed, no baseline to compare against' })
+    expect(buildPrStatus({ ...input, regression: { ...regression, base: 'none', quarantined: both } }))
+      .toMatchObject({ state: 'success', description: '8/10 passed · 2 quarantined · 1 flaky' })
+  })
+
   it('stays pending until every shard landed', () => {
     expect(buildPrStatus({ ...input, regression: { base: 'base-branch', newlyFailing, newlyFlaky: [], fixed: 0 }, shards: { runId: 'r1', landed: 2, total: 4 } }))
       .toMatchObject({ state: 'pending', description: '2 of 4 shards landed' })

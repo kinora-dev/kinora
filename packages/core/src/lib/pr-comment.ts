@@ -261,7 +261,8 @@ export function buildPrCommentBody(input: PrCommentInput, markerStyle: MarkerSty
   const { incident, interruption } = input
   const regression = partial || incident ? undefined : input.regression
   const failed = counts.unexpected
-  const icon = incident ? '⚠️' : failed > 0 ? '❌' : partial ? '⏳' : counts.flaky > 0 || interruption ? '⚠️' : '✅'
+  const quarantined = regression?.quarantined ?? []
+  const icon = incident ? '⚠️' : failed > quarantined.length ? '❌' : partial ? '⏳' : failed > 0 || counts.flaky > 0 || interruption ? '⚠️' : '✅'
   const lines: string[] = []
   // Re-run marks apply to every list a flaky test shows up in, new flakes included.
   const reruns = new Map((input.flaky ?? []).flatMap(t => t.rerunAttempt ? [[t.testKey, t.rerunAttempt] as const] : []))
@@ -300,12 +301,15 @@ export function buildPrCommentBody(input: PrCommentInput, markerStyle: MarkerSty
       pushTests(lines, `**${slower.length} slower** than usual on ${compared.base === 'base-branch' ? 'the base branch' : 'this branch'}:`, slower, input.runUrl, t => `${formatDuration(t.duration)}, usually ${formatDuration(t.usual)}`)
     if (compared.fixed > 0)
       lines.push(`\n✅ ${compared.fixed} fixed vs ${vs}.`)
-    if (!compared.newlyFailing.length && !newlyFlaky.length && !slower.length && compared.fixed === 0)
+    if (!compared.newlyFailing.length && !quarantined.length && !newlyFlaky.length && !slower.length && compared.fixed === 0)
       lines.push(`\nNo change vs ${vs}.`)
   }
   else if (otherFlaky.length && !incident) {
     pushTests(lines, `**${otherFlaky.length} flaky**:`, otherFlaky, input.runUrl, rerunNote)
   }
+
+  if (quarantined.length)
+    pushTests(lines, `**${quarantined.length} quarantined** and failing, not blocking:`, quarantined, input.runUrl)
 
   const links: string[] = []
   if (input.runUrl)

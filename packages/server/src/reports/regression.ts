@@ -3,6 +3,7 @@ import { compareRuns, HEALTH_WINDOW, slowerThanUsual } from '@kinora/core'
 import { and, desc, eq, isNull, lt, sql } from 'drizzle-orm'
 import { db } from '../db'
 import { run, test } from '../db/schemas/index'
+import { activeQuarantineWhere } from './quarantine'
 
 type TestRow = typeof test.$inferSelect
 
@@ -88,6 +89,15 @@ export async function previousRunTests(projectId: string, before: Date, branch?:
   return id ? testsOfRun(id) : []
 }
 
+async function quarantinedFailures(projectId: string, headTests: NormTest[]): Promise<NormTest[]> {
+  const failing = headTests.filter(t => t.status === 'unexpected')
+  if (!failing.length)
+    return []
+  const rows = await db.query.testQuarantine.findMany({ where: activeQuarantineWhere(projectId), columns: { testKey: true } })
+  const keys = new Set(rows.map(r => r.testKey))
+  return failing.filter(t => keys.has(t.testKey))
+}
+
 // Regression for the PR comment: diff head vs the base branch's latest run; fall back to the
 // same-branch previous run; else nothing to compare against.
 export async function computeRegression(
@@ -108,23 +118,26 @@ export async function computeRegression(
     if (baseRunId)
       base = 'previous-run'
   }
+  const pick = (t: Pick<NormTest, 'testKey' | 'title' | 'file'>) => ({ testKey: t.testKey, title: t.title, file: t.file })
   if (!baseRunId)
-    return { base: 'none', newlyFailing: [], newlyFlaky: [], fixed: 0 }
+    return { base: 'none', newlyFailing: [], newlyFlaky: [], fixed: 0, quarantined: (await quarantinedFailures(projectId, headTests)).map(pick) }
 
-  const [baseTests, slower] = await Promise.all([
+  const [quarantined, baseTests, slower] = await Promise.all([
+    quarantinedFailures(projectId, headTests),
     testsOfRun(baseRunId),
     slowerTests(projectId, headTests, opts.startedAt, base === 'base-branch' ? opts.baseBranch : opts.branch),
   ])
   const deltas = compareRuns(baseTests, headTests)
-  const pick = (d: TestDelta) => ({ testKey: d.testKey, title: d.title, file: d.file })
+  const quarantinedKeys = new Set(quarantined.map(t => t.testKey))
   // A test that is new in the PR (change 'added') but failing/flaky is a regression the PR introduced.
   const failing = (d: TestDelta): boolean => d.change === 'broken' || (d.change === 'added' && d.headStatus === 'unexpected')
   const flaking = (d: TestDelta): boolean => d.change === 'newly-flaky' || (d.change === 'added' && d.headStatus === 'flaky')
   return {
     base,
-    newlyFailing: deltas.filter(failing).map(pick),
+    newlyFailing: deltas.filter(d => failing(d) && !quarantinedKeys.has(d.testKey)).map(pick),
     newlyFlaky: deltas.filter(flaking).map(pick),
     fixed: deltas.filter(d => d.change === 'fixed').length,
     slower,
+    quarantined: quarantined.map(pick),
   }
 }

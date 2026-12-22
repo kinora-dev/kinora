@@ -1,7 +1,11 @@
 import type { IngestRun, NormTest } from '@kinora/core'
+import { randomUUID } from 'node:crypto'
 import { makeTestKey } from '@kinora/core'
+import { eq } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
 import { app } from '../src/app'
+import { db } from '../src/db'
+import { testQuarantine } from '../src/db/schemas/index'
 import { createApiKey, createUser, ingest } from './helpers'
 
 // The regression summary is only returned when the client opts in with ?regression=1.
@@ -57,6 +61,24 @@ describe('ingest response regression (for PR comments)', () => {
     expect(body.regression?.base).toBe('base-branch')
     expect(body.regression?.newlyFailing).toHaveLength(1)
     expect(body.regression?.newlyFailing[0].testKey).toBe(KEY)
+  })
+
+  it('reports a failing quarantined test apart from the newly failing ones, until its quarantine expires', async () => {
+    const key = await createApiKey((await createUser('pr-quarantine@test.dev')).id)
+    const fail = async (hour: number, baseBranch?: string) => {
+      const res = await ingestR(key, payload({ status: 'unexpected', branch: `${hour}/merge`, baseBranch, startedAt: `2026-07-18T${hour}:00:00.000Z` }))
+      return (await res.json() as { regression: object }).regression
+    }
+    const base = await ingest(key, payload({ status: 'expected', branch: 'main', startedAt: '2026-07-18T10:00:00.000Z' }))
+    const { projectId } = await base.json() as { projectId: string }
+    await db.insert(testQuarantine).values({ id: randomUUID(), projectId, testKey: KEY })
+
+    const test = { testKey: KEY, title: 'completes a purchase', file: FILE }
+    expect(await fail(11, 'main')).toMatchObject({ base: 'base-branch', newlyFailing: [], quarantined: [test] })
+    expect(await fail(12)).toMatchObject({ base: 'none', newlyFailing: [], quarantined: [test] })
+
+    await db.update(testQuarantine).set({ expiresAt: new Date(Date.now() - 1000) }).where(eq(testQuarantine.projectId, projectId))
+    expect(await fail(13, 'main')).toMatchObject({ newlyFailing: [test], quarantined: [] })
   })
 
   it('falls back to the same-branch previous run when there is no base branch', async () => {

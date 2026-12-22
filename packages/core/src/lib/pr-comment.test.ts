@@ -110,6 +110,15 @@ describe('buildPrCommentBody', () => {
     expect(body).toContain('<!-- kinora:pr:web -->')
   })
 
+  it('lists failing quarantined tests apart, and is not red when they are the only failures', () => {
+    const regression = { base: 'base-branch' as const, newlyFailing: [], newlyFlaky: [], fixed: 0, quarantined: [{ testKey: 'q', title: 'shaky', file: 'a.spec.ts' }] }
+    const body = buildPrCommentBody({ projectSlug: 'web', projectName: 'Web', counts, regression })
+    expect(body).toContain('⚠️ **kinora**')
+    expect(body).toContain('**1 quarantined** and failing, not blocking:\n- `a.spec.ts` › `shaky`')
+    expect(body).not.toContain('No change')
+    expect(buildPrCommentBody({ projectSlug: 'web', projectName: 'Web', counts: { ...counts, unexpected: 2 }, regression })).toContain('❌ **kinora**')
+  })
+
   it('names an environment incident instead of comparing the run', () => {
     const body = buildPrCommentBody({
       projectSlug: 'web',

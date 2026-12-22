@@ -3,7 +3,7 @@ import type { GitHubPrContext, GitLabMrContext, PrCommentInput, PrContext } from
 
 // A commit status with the run's verdict: in the GitHub PR checks, which branch protection can
 // require, or as an external job of the GitLab MR pipeline, which "Pipelines must succeed" gates. Red only for what the PR broke (newly failing vs its baseline), so a
-// test already failing on the base branch, or a flaky one, does not block the merge.
+// test already failing on the base branch, a flaky or a quarantined one does not block the merge.
 
 export type PrStatusInput = Pick<PrCommentInput, 'projectSlug' | 'label' | 'runUrl' | 'counts' | 'regression' | 'shards' | 'incident' | 'interruption'> & {
   // Named in the description ("vs main"); falls back to "base branch".
@@ -41,18 +41,21 @@ export function buildPrStatus(input: PrStatusInput): PrStatus {
     return status('failure', `Run ${INTERRUPTION_VERB[input.interruption]} after ${counts.total} tests: not every test ran`)
 
   const flaky = counts.flaky > 0 ? ` · ${counts.flaky} flaky` : ''
+  const quarantinedCount = input.regression?.quarantined?.length ?? 0
+  const quarantined = quarantinedCount > 0 ? ` · ${quarantinedCount} quarantined` : ''
+  const failed = counts.unexpected - quarantinedCount
   const regression = input.regression?.base === 'none' ? undefined : input.regression
   if (!regression) {
-    if (counts.unexpected > 0)
-      return status('failure', `${counts.unexpected} failed, no baseline to compare against`)
-    return status('success', `${counts.expected + counts.flaky}/${counts.total} passed${flaky}`)
+    if (failed > 0)
+      return status('failure', `${failed} failed, no baseline to compare against`)
+    return status('success', `${counts.expected + counts.flaky}/${counts.total} passed${quarantined}${flaky}`)
   }
 
   const vs = regression.base === 'base-branch' ? (input.baseBranch || 'base branch') : 'previous run'
   if (regression.newlyFailing.length)
     return status('failure', `${regression.newlyFailing.length} newly failing vs ${vs}`)
-  const already = counts.unexpected > 0 ? ` · ${counts.unexpected} already failing` : ''
-  return status('success', `No new failures vs ${vs}${already}${flaky}`)
+  const already = failed > 0 ? ` · ${failed} already failing` : ''
+  return status('success', `No new failures vs ${vs}${already}${quarantined}${flaky}`)
 }
 
 // One shape for both providers: GitHub's `state` / `context`, GitLab's `status` / `name`.

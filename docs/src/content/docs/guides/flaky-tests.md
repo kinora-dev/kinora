@@ -83,9 +83,10 @@ The run stays failed when anything else went wrong:
 - kinora could not be reached, or `KINORA_TOKEN` is missing, as on pull requests from forks.
 
 It works with [direct shard uploads](/guides/reporter/#sharded-runs), each shard deciding for
-itself. It does not with `--reporter=blob`, which replaces the reporter in the test jobs. The
-[commit status](/guides/pr-comments/#commit-status) does not take the quarantine into account: a
-quarantined test failing on the PR but not on the base branch still turns it red.
+itself. It does not with `--reporter=blob`, which replaces the reporter in the test jobs.
+
+The [commit status](/guides/pr-comments/#commit-status) leaves quarantined tests out on its own,
+with or without this option.
 
 ### Skip them instead
 

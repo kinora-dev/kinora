@@ -99,6 +99,9 @@ GitLab merge request pipeline and from the PR destination branch on a Bitbucket 
 pipeline (or set it explicitly: reporter `git.baseBranch`, CLI `--git-base-branch`). kinora
 compares the PR run's tests against the latest run on the base branch to compute what regressed.
 
+A failing test that is [quarantined](/guides/flaky-tests/#quarantine-in-ci) in the dashboard is
+listed apart, as not blocking, rather than among the newly failing ones.
+
 ## Slower tests
 
 The comment also lists the tests that passed but took **much longer than usual**, with their time
@@ -145,7 +148,8 @@ comments as text, so there the marker is a markdown line that renders as nothing
 kinora can also set a `kinora / <project>` commit status: in the checks of a GitHub pull request,
 next to your CI jobs, or as an external job of the GitLab merge request pipeline. It is red only
 when the PR breaks something: a test failing on the PR that passed on the base branch. A test
-already failing on the base branch, or a flaky one, leaves it green.
+already failing on the base branch, a flaky one, or one
+[quarantined](/guides/flaky-tests/#quarantine-in-ci) in the dashboard leaves it green.
 
 ```
 ✓ kinora / web-app   No new failures vs main · 1 already failing · 2 flaky   Details
