@@ -25,7 +25,7 @@ Migrations are hand-written knex files in `packages/server/migrations/`; there i
 
 Dev servers (portcall): server :3000, web :5173, trace-viewer :5174, website :5178, docs :5179, Postgres :5436.
 
-CI (`.github/workflows/ci.yml`) runs lint, typecheck, build, unit, integration, e2e (sharded with `kinora shard`) and component tests, plus the docs and website builds. Build runs before tests because published packages resolve cross-package types through their build output.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, build, unit, integration, e2e (sharded with the reporter's `balanceShards`, planned by production) and component tests, plus the docs and website builds. Build runs before tests because published packages resolve cross-package types through their build output.
 
 ## Architecture
 

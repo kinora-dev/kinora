@@ -19,7 +19,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: ci,
   retries: ci ? 2 : 0,
-  reporter: ci ? [['github'], ['html', { open: 'never' }]] : 'list',
+  reporter: ci
+    ? [['github'], ['html', { open: 'never' }], ['./e2e/balance-reporter.ts', { project: { slug: 'kinora-web-e2e' }, balanceShards: true }]]
+    : 'list',
   webServer: [
     {
       // Inline env so it reliably reaches the spawned process. .env file (dev) / job env (CI) fills the rest.
