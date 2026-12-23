@@ -31,7 +31,7 @@
     "@lezer/highlight": "^1.2.5",
     "@lucide/vue": "^1.94.0",
     "@sentry/vue": "^11.29.0",
-    "@tanstack/vue-table": "^9.3.4",
+    "@tanstack/vue-table": "^9.3.5",
     "@vueuse/core": "^15.1.0",
     "@zip.js/zip.js": "2.7.29",
     "codemirror": "^6.0.2",
