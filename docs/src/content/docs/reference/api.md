@@ -46,7 +46,8 @@ its top-level shape:
     "workers": 4,
     "git": { "sha": "…", "branch": "main", "baseBranch": "main", "repoUrl": "…" },
     "ci": { "provider": "github", "runUrl": "…", "runNumber": "42" },
-    "shards": 4
+    "shards": 4,
+    "baseUrls": ["https://staging.example.com"]
   },
   "tests": [{ "testKey": "…", "title": "…", "status": "expected", "…": "…" }]
 }
@@ -56,7 +57,7 @@ Query parameters:
 
 | Param | Effect |
 | --- | --- |
-| `backfill=1` | Historical import: suppresses alerts and stays unmetered (billing follows `run.startedAt`). |
+| `backfill=1` | Historical import: suppresses alerts. It doesn't change what is counted: only a run whose `run.startedAt` predates your workspace is free. |
 | `regression=1` | Compute regression vs the base branch and include it in the response. |
 
 Send an `Idempotency-Key` header (any unique string, up to 255 characters) to make retries safe:
@@ -71,6 +72,11 @@ Response `201`:
 ```
 
 `runUrl` is always returned; `regression` only when `regression=1` was passed.
+
+`run.baseUrls` (optional) lists the `baseURL` of each Playwright project. kinora uses it to recognize
+an [environment incident](/guides/environment-incidents/). The response of a flagged run carries
+`incident: { rule, reason, host }` and no `regression`. The read routes return `incident` on the run
+summaries, under `meta` in a full report, and on the failures of the run.
 
 A run the runner stopped early sets `run.interruption` to `interrupted` (cancelled), `timedout` (a
 global timeout) or `bailed` (it reached its failure limit, such as Playwright's `maxFailures`), and
@@ -132,7 +138,7 @@ Response `201`:
 { "url": "https://…/trace.zip" }
 ```
 
-Errors: `404` run not found · `400` no file part · `413` file over 100 MB.
+Errors: `404` run not found · `400` no file part · `402` storage limit of the plan reached (cloud) · `413` file over 100 MB · `503` storage temporarily unavailable, retry later.
 
 ## Read
 

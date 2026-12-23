@@ -4,7 +4,8 @@ Desktop app (Electron). Two things in one shell:
 
 - **Local trace viewer** - open any local `trace.zip` (no account, no server). A
   self-contained replacement for `playwright show-trace`.
-- **Account dashboard** - sign in to a kinora server and browse your projects
+- **Account dashboard** - sign in to kinora cloud and browse your projects (no self-hosted server
+  yet: the URLs are fixed in `src/config.ts`)
 
 ## Why Electron
 
@@ -14,7 +15,7 @@ fetches behave exactly as they do on the web (unmodified). Tauri uses the OS Web
 (WKWebView on macOS), where service workers, custom schemes and Range are unreliable -
 that would risk the one thing that must not break. Tauri wins on binary size (~10MB vs
 ~150MB), but Electron also makes spawning local processes native, which the local test
-re-run already uses (and agent fixes later will). So Electron, unless binary size later
+re-run and the agent fixes use. So Electron, unless binary size later
 becomes a hard product constraint.
 
 ## Layout

@@ -23,10 +23,21 @@ Expand a cause on the Tests page to act on it:
 - **Link issue** to pin a known issue (any `http(s)` URL) and a note for the team.
 
 The page also shows when the cause was first seen, the run it last failed in, and the owners
-from the project's CODEOWNERS.
+from the project's [CODEOWNERS](#code-owners).
 
 Every member of the workspace can triage. Decisions are kept by error, so they carry over to
 every later run that fails the same way.
+
+## Code owners
+
+A workspace admin can paste CODEOWNERS rules in the project's settings, under **Code owners**. kinora
+then shows who owns each test on the run and test pages, on failure causes and in
+[alerts](/guides/alerts/). The last matching rule wins, as on GitHub.
+
+Rules match the path of the test file **relative to Playwright's `testDir`**, not to the repository
+root. With `testDir: './tests'`, write `/checkout/** @payments` rather than
+`/tests/checkout/** @payments`. kinora doesn't read the file from your repository, so paste it again
+when it changes.
 
 ## Did the fix hold?
 

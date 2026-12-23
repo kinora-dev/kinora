@@ -13,7 +13,8 @@ With the `S3_*` variables empty, artifacts are written to a local directory, mou
 `kinora-artifacts` named volume in the self-host compose. This is the zero-config default and
 keeps everything on your box.
 
-Back it up like any Docker volume - see [Upgrading & backups](/self-hosting/upgrading/).
+Back it up like any Docker volume - see [Upgrading & backups](/self-hosting/upgrading/). To keep it
+from growing forever, set a [retention](/self-hosting/configuration/#retention-optional).
 
 ## S3-compatible store
 

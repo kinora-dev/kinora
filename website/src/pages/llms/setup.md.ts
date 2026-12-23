@@ -20,7 +20,7 @@ You are a coding agent configuring [kinora](${url}) reporting in this repository
 Two paths derive the same cross-run test identity, so history stays stable either way. Pick one:
 
 - **Reporter (default).** Use this unless a reason below applies. It runs inside the Playwright process and uploads the run plus the trace.zip for each failed/flaky test.
-- **CLI.** Use this only when the reporter can't run inline: results are produced in one CI job and uploaded from another, or you are bulk-importing a backlog of historical \`results.json\` files. The CLI uploads a Playwright JSON report; it does not upload traces.
+- **CLI.** Use this only when the reporter can't run inline: results are produced in one CI job and uploaded from another, or you are bulk-importing a backlog of historical \`results.json\` files. The CLI uploads a Playwright JSON report, plus the traces it references if the files are still at the paths the report recorded (when uploading from another job, restore \`test-results/\` at the same absolute path).
 
 Inspect the repo before deciding. If tests and upload happen in the same job, use the reporter.
 
@@ -104,7 +104,7 @@ reporter: [['json', { outputFile: 'results.json' }]]
 # single report
 npx @kinora/cli upload results.json --project web-app --token <token>
 
-# bulk import an archive (past-period runs are free and skip alerts)
+# bulk import an archive (skips alerts; only runs older than the kinora workspace are free, later ones count toward the monthly quota)
 npx @kinora/cli import ./reports --project web-app --token <token> --concurrency 8
 \`\`\`
 

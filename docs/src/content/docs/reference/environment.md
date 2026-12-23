@@ -28,6 +28,17 @@ its Polar variables, stops the server from booting.
 | `LOG_LEVEL` | no | `info` | `fatal`, `error`, `warn`, `info`, `debug`, `trace` or `silent`. `debug` adds one line per dashboard (tRPC) procedure. |
 | `KINORA_SHARD_TIMEOUT_MINUTES` | no | `120` | How long a [sharded run](/guides/reporter/#sharded-runs) waits for its missing shards, after the first one landed, before it is closed as incomplete. Raise it for suites whose shards start far apart. |
 
+## Retention (self-host)
+
+`0`, the default, keeps everything. Ignored when `KINORA_CLOUD=true`, where the plan decides. See
+[Configuration](/self-hosting/configuration/#retention-optional) for how they combine.
+
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `KINORA_ARTIFACT_RETENTION_DAYS` | `0` | Delete stored artifacts older than N days, keep the runs. |
+| `KINORA_RETENTION_DAYS` | `0` | Delete whole runs older than N days. |
+| `KINORA_KEEP_LAST_RUNS` | `0` | Keep only the N newest runs of each project. |
+
 ## Cookies
 
 | Variable | Required | Notes |
@@ -97,7 +108,7 @@ without all four.
 
 | Variable | Notes |
 | --- | --- |
-| `SENTRY_DSN` | Server error reporting. Empty disables it. |
+| `SENTRY_DSN` | Server error reporting. Only active with `KINORA_CLOUD=true` and `NODE_ENV=production`: a self-host instance never reports errors. |
 
 ## Feedback tracker (cloud-only)
 

@@ -26,6 +26,10 @@ Create a project API token in the dashboard under **Settings → Workspace**. Au
 from the environment (`KINORA_TOKEN`, `KINORA_URL`). Self-hosting? Point at your server with
 `--url` / `KINORA_URL` - see [Self-hosting](/self-hosting/).
 
+Traces and the images of failed screenshot assertions are uploaded too, read from the paths the
+report recorded. When you upload from another CI job, restore Playwright's output folder
+(`test-results/`) at the same absolute path, or the run lands without them.
+
 If the kinora server is unreachable or answers `502`, `503`, `504`, `408` or `429` (a deploy, a
 restart), the upload is retried for about a minute with growing waits, logging each one. Retries
 reuse the same `Idempotency-Key`, so a run is never stored twice.
@@ -39,8 +43,11 @@ existing archive:
 npx @kinora/cli import ./reports --project web-app --token <project-token> --concurrency 8
 ```
 
-- **Billing follows test execution date**, so runs from past periods are free and don't consume
-  your current quota; only current-period runs count.
+- **Runs older than your workspace are free**: a run that executed before the workspace was created
+  is history, and doesn't count toward your quota. Any later run counts in the month it is
+  uploaded, whatever its date.
+- **Retention still applies** to imported runs: on cloud, those older than your plan's retention are
+  removed at the next cleanup.
 - Imported runs **skip alerts** (no notification spam).
 - **Traces are not uploaded** by `import`: a JSON-only archive has no `trace.zip` next to it.
   History (pass rates, trends, flaky detection) still works without them.
@@ -67,7 +74,8 @@ npx @kinora/cli import ./reports --project web-app --token <project-token> --con
                       comma-separated: trace, snapshot (both default), video, screenshot.
                       snapshot = images of a failed screenshot assertion (comparison view)
 --group-key <key>     sharded report: the run its shards are assembled into
-                      (default: env KINORA_GROUP_KEY, then GITHUB_RUN_ID / CI_PIPELINE_ID)
+                      (default: env KINORA_GROUP_KEY, then GITHUB_RUN_ID / CI_PIPELINE_ID /
+                      BITBUCKET_PIPELINE_UUID)
 --no-group            upload a sharded report as a run of its own
 --base-url <url>      the app's baseURL, repeatable (one per Playwright project), or env
                       KINORA_BASE_URL (comma-separated). See below

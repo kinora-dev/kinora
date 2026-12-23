@@ -29,7 +29,7 @@ Two named volumes hold all state:
 Back them up with your usual volume backup workflow, or `pg_dump` for the database:
 
 ```bash
-docker compose exec -T postgres pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB" > kinora-backup.sql
+docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > kinora-backup.sql
 ```
 
 Restore by piping a dump back into `psql` on a fresh database, then bring the stack up.

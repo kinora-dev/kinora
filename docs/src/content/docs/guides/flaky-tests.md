@@ -86,7 +86,7 @@ It works with [direct shard uploads](/guides/reporter/#sharded-runs), each shard
 itself. It does not with `--reporter=blob`, which replaces the reporter in the test jobs.
 
 The [commit status](/guides/pr-comments/#commit-status) leaves quarantined tests out on its own,
-with or without this option.
+with or without this option, and so do [alerts](/guides/alerts/).
 
 ### Skip them instead
 

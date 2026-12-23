@@ -231,9 +231,10 @@ jobs:
 Shards are grouped by the CI run (`GITHUB_RUN_ID` on GitHub Actions, `CI_PIPELINE_ID` on GitLab
 CI, `BITBUCKET_PIPELINE_UUID` on Bitbucket Pipelines), and the shard count comes from Playwright,
 so there is nothing to configure. Elsewhere, set `KINORA_GROUP_KEY` to a value shared by the shards
-of a run and unique per run. If a matrix runs the sharded suite once per leg (one per browser,
-say), give each leg its own `prComment.label` or `groupKey`, or their shards would fill the same
-slots.
+of a run and unique per run, and `KINORA_ATTEMPT` to a number that goes up when a shard is re-run,
+so a test that only passes on the re-run is kept as flaky. If a matrix runs the sharded suite once
+per leg (one per browser, say), give each leg its own `prComment.label` or `groupKey`, or their
+shards would fill the same slots.
 
 - **Until every shard landed**, the run shows as "2 of 4 shards" instead of a health, so a run
   missing shards never reads as green. Alerts wait for the last shard, then cover every shard's

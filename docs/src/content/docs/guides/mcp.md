@@ -12,7 +12,7 @@ It runs locally over stdio and talks to either the hosted cloud or your self-hos
 ## Setup
 
 Add it to your agent's MCP config. It needs a kinora API token (create one in the dashboard under
-project settings) and, for self-host, your server URL.
+**Settings → Workspace**) and, for self-host, your server URL.
 
 ```json
 {

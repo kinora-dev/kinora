@@ -79,7 +79,7 @@ export const MORE_FAQS: Faq[] = [
   },
   {
     q: 'What is the kinora desktop app?',
-    a: 'The desktop app is a local Playwright trace viewer that needs no account, plus an account dashboard that signs into your kinora server. It can re-run a failing test locally with your repo\'s own Playwright and open the resulting trace inline.',
+    a: 'The desktop app is a local Playwright trace viewer that needs no account, plus an account dashboard that signs into your kinora cloud account. It can re-run a failing test locally with your repo\'s own Playwright and open the resulting trace inline.',
     docs: [{ label: 'Desktop guide', href: DOCS.desktop, event: 'docs-faq-desktop' }],
   },
 ]

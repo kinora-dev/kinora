@@ -45,6 +45,9 @@ steps:
       KINORA_TOKEN: ${{ secrets.KINORA_TOKEN }}
 ```
 
+The workflow must run on the `pull_request` event. Nothing is posted on `pull_request_target`, which
+would give a fork's code a token that can write to your repository.
+
 ## GitLab: required token
 
 GitLab's job token can read merge request notes but not write them, so the comment needs a token
@@ -97,7 +100,8 @@ with its trace one click away. Long lists are capped at 15 tests. This needs the
 which auto-detects from `GITHUB_BASE_REF` on a `pull_request` run, from the MR target branch on a
 GitLab merge request pipeline and from the PR destination branch on a Bitbucket pull request
 pipeline (or set it explicitly: reporter `git.baseBranch`, CLI `--git-base-branch`). kinora
-compares the PR run's tests against the latest run on the base branch to compute what regressed.
+compares the PR run's tests against the latest run on the base branch to compute what regressed, or
+against the previous run of the PR's own branch when the base branch has none.
 
 A failing test that is [quarantined](/guides/flaky-tests/#quarantine-in-ci) in the dashboard is
 listed apart, as not blocking, rather than among the newly failing ones.
@@ -201,8 +205,11 @@ e2e:
 
 ### How the status reads the run
 
-- **Without a baseline** (the base branch has no run yet), the status falls back to the run's own
-  result: red if any test failed.
+- **When the base branch has no run yet**, the run is compared with the previous run of the PR's own
+  branch. Without one either, the status is the run's own result: red if any test failed, quarantined
+  ones aside.
+- **A run that stopped early** (global timeout, `maxFailures`, `bail`) sets it red: the tests that
+  did not run were not checked.
 - **Sharded runs** show as pending (running on GitLab, "2 of 4 shards landed") until the last
   shard lands.
 - **An environment incident** sets it red: nothing was tested, so the PR should not merge on it.

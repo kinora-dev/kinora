@@ -13,13 +13,15 @@ feature on).
 
 A project can notify any combination of:
 
-- **Slack** - connect a workspace with "Add to Slack", then pick a channel.
+- **Slack** - click **Connect Slack**, then pick a channel. A self-hosted server without a
+  [Slack app](/self-hosting/configuration/#slack-optional) asks for the URL of a Slack incoming
+  webhook instead.
 - **Email** - one or more addresses (needs SMTP configured on the server; see
   [Configuration](/self-hosting/configuration/) for the `SMTP_*` variables).
-- **Webhook** - a custom URL that receives a JSON payload, for wiring alerts into your own
+- **Webhook** - a custom HTTPS URL that receives a JSON payload, for wiring alerts into your own
   systems.
 
-Set them up under a project's alert settings in the dashboard.
+Workspace admins set them up in the project's settings.
 
 ## Policy
 
@@ -42,7 +44,9 @@ request's run never does, since its branch may not have the fix yet.
 
 - The project name and a link to the run in the dashboard.
 - The run's pass/fail counts.
-- The lists of newly failing and newly flaky tests (capped, with an "and N more" overflow).
+- The lists of newly failing and newly flaky tests (capped, with an "and N more" overflow), each with
+  its [code owners](/guides/failure-triage/#code-owners). Webhooks get the full lists, and the owners
+  as `codeOwners: { "<test title>": ["@team"] }`.
 - For a sharded run closed with shards missing, how many landed ("3 of 4 shards"). Webhooks get
   it as `incomplete: { landed, total }`.
 - The failure causes marked resolved that the run fails again, each linked to its page with its
@@ -51,6 +55,9 @@ request's run never does, since its branch may not have the fix yet.
 - For an [environment incident](/guides/environment-incidents/) (the app under test was down), one
   message naming the outage instead of the test lists, whatever the policy. Webhooks get it as
   `incident: { rule, reason, host }`.
+
+[Quarantined](/guides/flaky-tests/#quarantine-in-ci) tests are left out of alerts: out of the
+counts, the lists and the policy. A run where only quarantined tests fail doesn't fire `on-failure`.
 
 A sharded run alerts once, when its last shard lands, or when it is closed as incomplete.
 

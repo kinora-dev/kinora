@@ -61,6 +61,7 @@ automatically (the `migrate` service) before the server starts.
 | `KINORA_ARTIFACT_RETENTION_DAYS`                      | no       | Delete stored trace files older than N days, keep the runs. `0` = never.   |
 | `KINORA_RETENTION_DAYS`                               | no       | Delete runs older than N days. `0` = never.                                |
 | `KINORA_KEEP_LAST_RUNS`                               | no       | Keep only the N newest runs per project. `0` = unlimited.                  |
+| `KINORA_SHARD_TIMEOUT_MINUTES`                        | no       | Minutes a sharded run waits for its missing shards (default 120).          |
 
 Self-host runs with `KINORA_CLOUD=false` (no billing; every feature, including alerts, is unlimited).
 

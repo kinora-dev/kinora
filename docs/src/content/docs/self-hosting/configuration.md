@@ -1,10 +1,12 @@
 ---
 title: Configuration
-description: Every environment variable for a self-hosted kinora, copied from selfhost/.env.example.
+description: The environment variables of a self-hosted kinora, set in the .env of the Docker Compose bundle.
 ---
 
 Self-host is configured entirely through `.env` (read by `docker-compose.yml`). Copy
-`.env.example` to `.env` and edit it. Below is every variable.
+`.env.example` to `.env` and edit it. The whole file is passed to the server, so any other variable
+of the [environment reference](/reference/environment/) (rate limits, log level, SSL to the
+database) works there too.
 
 ## Required
 
@@ -23,6 +25,39 @@ Self-host is configured entirely through `.env` (read by `docker-compose.yml`). 
 | `POSTGRES_PORT` | `5432` | Postgres port. `POSTGRES_HOST` is set to the compose service automatically. |
 | `KINORA_CLOUD` | `false` | Keep `false` for self-host: no billing, every feature unlimited. |
 | `COOKIE_DOMAIN` | *(empty)* | Leave empty for single-origin (host-only cookie). |
+| `KINORA_SHARD_TIMEOUT_MINUTES` | `120` | How long a [sharded run](/guides/reporter/#sharded-runs) waits for its missing shards before it is closed as incomplete. |
+
+## Retention (optional)
+
+Nothing is deleted by default. Traces are what fills the disk, so start with
+`KINORA_ARTIFACT_RETENTION_DAYS`: it deletes the stored files but keeps the runs, so pass rates,
+trends and flaky history stay intact. The tests of those runs show "Trace expired" instead of a
+trace link.
+
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `KINORA_ARTIFACT_RETENTION_DAYS` | `0` | Delete stored traces, screenshots and videos older than N days, keep the runs. `0` = never. |
+| `KINORA_RETENTION_DAYS` | `0` | Delete whole runs older than N days, history included. `0` = never. |
+| `KINORA_KEEP_LAST_RUNS` | `0` | Keep only the N newest runs of each project. `0` = unlimited. |
+
+They combine: a run is deleted when either of the last two says so.
+
+```bash
+# traces for 14 days, runs for 180 days, at most 500 runs per project
+KINORA_ARTIFACT_RETENTION_DAYS=14
+KINORA_RETENTION_DAYS=180
+KINORA_KEEP_LAST_RUNS=500
+```
+
+The server sweeps at startup, then every 24 hours, while at least one of them is set. To sweep right
+away:
+
+```bash
+docker compose exec server node dist/scripts/purge-expired-runs.mjs
+```
+
+The trace [pinned by a quarantine](/guides/flaky-tests/#the-pinned-trace) is kept as long as the
+quarantine lasts.
 
 ## Email (optional)
 
@@ -44,6 +79,16 @@ Leave empty to use email + password only.
 | --- | --- |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth. |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | GitHub OAuth. |
+
+## Slack (optional)
+
+Slack [alerts](/guides/alerts/) work without any of this: paste the URL of a Slack incoming webhook
+in the project's settings. To get a **Connect Slack** button instead, create a Slack app with the
+`incoming-webhook` scope and the redirect URL `<PUBLIC_URL>/api/slack/callback`, then add:
+
+| Variable | Notes |
+| --- | --- |
+| `SLACK_CLIENT_ID` / `SLACK_CLIENT_SECRET` | Credentials of your Slack app. Not in `.env.example`: add them to your `.env`. |
 
 ## Artifact storage (optional)
 
