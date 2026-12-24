@@ -29,7 +29,7 @@
     "@codemirror/view": "^6.44.4",
     "@kinora/ui": "workspace:*",
     "@lezer/highlight": "^1.2.5",
-    "@lucide/vue": "^1.95.0",
+    "@lucide/vue": "^1.96.0",
     "@sentry/vue": "^11.29.0",
     "@tanstack/vue-table": "^9.3.7",
     "@vueuse/core": "^15.1.0",

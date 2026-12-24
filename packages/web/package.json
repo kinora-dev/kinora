@@ -17,7 +17,7 @@
     "@better-auth/api-key": "^1.7.31",
     "@kinora/core": "workspace:*",
     "@kinora/ui": "workspace:*",
-    "@lucide/vue": "^1.95.0",
+    "@lucide/vue": "^1.96.0",
     "@polar-sh/better-auth": "^3.0.3",
     "@polar-sh/sdk": "^1.9.0",
     "@sentry/vue": "^11.29.0",
