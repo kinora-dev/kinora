@@ -419,6 +419,11 @@ export const SOLUTIONS: Solution[] = [
       'Test results carry your app\'s screenshots, network traffic, and sometimes production-shaped data, which is why plenty of teams cannot ship them to a vendor. The self-host bundle runs the same dashboard as the cloud on your own box: one docker compose brings up Postgres, the server, and the web container, with the trace viewer served from the same origin.',
     shot: 'overview',
     shotAlt: 'kinora overview showing pass rate and run health across several self-hosted projects',
+    cta: {
+      label: 'Read the self-host guide',
+      href: DOCS.selfHosting,
+      event: 'self-host-guide',
+    },
     points: [
       {
         title: 'One docker compose',

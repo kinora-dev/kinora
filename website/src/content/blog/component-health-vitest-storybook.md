@@ -1,8 +1,8 @@
 ---
-title: "Storybook and Vitest in CI: test history per component"
-description: Storybook and Vitest browser tests tell you what broke in one run. Here is how to keep their history per component and per story in CI, with flaky detection, traces, screenshot diffs and accessibility checks.
+title: "Storybook vs Vitest: what each one does in component tests"
+description: Storybook describes component states, Vitest runs the tests, and the Vitest addon connects them. What each one does, and how to keep test history per story in CI.
 date: 2026-10-11
-updatedDate: 2026-11-26
+updatedDate: 2026-12-24
 tags:
   - vitest
   - storybook
@@ -30,6 +30,12 @@ A run tells you that 3 tests failed out of 400. It does not tell you:
 - What did the component look like when the screenshot assertion failed in CI?
 
 The output is a list of tests. The thing you care about is a list of components.
+
+## Storybook vs Vitest: do you need both?
+
+They do different jobs. Storybook is where you write and browse the states of a component. Vitest is a test runner: it executes tests and reports what passed. Storybook's Vitest addon connects the two by running each story as a Vitest test in a real browser.
+
+If you only need assertions, Vitest browser mode is enough. If you already have stories, the addon gives you tests without writing them twice.
 
 ## A test is not a component
 
