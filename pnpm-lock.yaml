@@ -406,8 +406,8 @@ importers:
         specifier: ^2.1.13
         version: 2.1.13(hono@5.0.5)
       '@hono/trpc-server':
-        specifier: ^0.4.2
-        version: 0.4.2(@trpc/server@11.37.2(typescript@6.0.3))(hono@5.0.5)
+        specifier: ^0.4.3
+        version: 0.4.3(@trpc/server@11.37.2(typescript@6.0.3))(hono@5.0.5)
       '@hono/zod-validator':
         specifier: ^0.9.2
         version: 0.9.2(hono@5.0.5)(zod@4.6.7)
@@ -1579,8 +1579,8 @@ packages:
     peerDependencies:
       hono: ^4 || ^5.0.0-0
 
-  '@hono/trpc-server@0.4.2':
-    resolution: {integrity: sha512-3TDrc42CZLgcTFkXQba+y7JlRWRiyw1AqhLqztWyNS2IFT+3bHld0lxKdGBttCtGKHYx0505dM67RMazjhdZqw==}
+  '@hono/trpc-server@0.4.3':
+    resolution: {integrity: sha512-JTHW8+h4OE50pDnEjx/LOQiNpoIiPyySrZv5vOMvH6Ea91lUo4sEDPHAgVJbJMxUy+bcFDk3nuEPIc+3H2BERw==}
     engines: {node: '>=16.0.0'}
     peerDependencies:
       '@trpc/server': ^10.10.0 || >11.0.0-rc
@@ -7677,7 +7677,7 @@ snapshots:
     dependencies:
       hono: 5.0.5
 
-  '@hono/trpc-server@0.4.2(@trpc/server@11.37.2(typescript@6.0.3))(hono@5.0.5)':
+  '@hono/trpc-server@0.4.3(@trpc/server@11.37.2(typescript@6.0.3))(hono@5.0.5)':
     dependencies:
       '@trpc/server': 11.37.2(typescript@6.0.3)
       hono: 5.0.5
