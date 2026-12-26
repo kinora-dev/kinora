@@ -53,7 +53,7 @@
     "drizzle-orm": "^0.45.4",
     "hono": "^5.0.5",
     "knex": "^3.3.0",
-    "nodemailer": "^10.6.11",
+    "nodemailer": "^11.2.0",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "pino-pretty": "^13.2.0",
