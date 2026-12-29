@@ -37,9 +37,9 @@
     "send-onboarding-emails": "tsx scripts/send-onboarding-emails.ts"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1197.0",
-    "@aws-sdk/lib-storage": "^3.1197.0",
-    "@aws-sdk/s3-request-presigner": "^3.1197.0",
+    "@aws-sdk/client-s3": "^3.1198.0",
+    "@aws-sdk/lib-storage": "^3.1198.0",
+    "@aws-sdk/s3-request-presigner": "^3.1198.0",
     "@better-auth/api-key": "^1.7.32",
     "@hono/node-server": "^2.2.0",
     "@hono/trpc-server": "^0.4.4",
