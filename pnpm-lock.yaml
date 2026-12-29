@@ -661,14 +661,14 @@ importers:
   packages/vitest-contract:
     devDependencies:
       '@storybook/addon-a11y':
-        specifier: ^11.1.1
-        version: 11.1.2(storybook@11.1.1(react@19.3.1))
+        specifier: ^11.1.2
+        version: 11.1.2(storybook@11.1.2(react@19.3.1))
       '@storybook/addon-vitest':
-        specifier: ^11.1.1
-        version: 11.1.1(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12)(react@19.3.1)(storybook@11.1.1(react@19.3.1))(vitest@4.1.12)
+        specifier: ^11.1.2
+        version: 11.1.2(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12)(react@19.3.1)(storybook@11.1.2(react@19.3.1))(vitest@4.1.12)
       '@storybook/react-vite':
-        specifier: ^11.1.1
-        version: 11.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.1.1(react@19.3.1))(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        specifier: ^11.1.2
+        version: 11.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.1.2(react@19.3.1))(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       '@vitest/browser':
         specifier: ~4.1.12
         version: 4.1.12(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)
@@ -685,8 +685,8 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
       storybook:
-        specifier: ^11.1.1
-        version: 11.1.1(react@19.3.1)
+        specifier: ^11.1.2
+        version: 11.1.2(react@19.3.1)
       vitest:
         specifier: ~4.1.12
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@4.1.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -2485,12 +2485,12 @@ packages:
     peerDependencies:
       storybook: ^11.1.2
 
-  '@storybook/addon-vitest@11.1.1':
-    resolution: {integrity: sha512-xf2ywYDoTcKYBNzOOTzWESol5so4Ur7U4Lh6bp+ogPSYacGuCyq7NpV2xdSGJ9UON3G2yUUzQQheYZBJXuwOFQ==}
+  '@storybook/addon-vitest@11.1.2':
+    resolution: {integrity: sha512-VBdiCfbUa2BcYGUYCs+V4NlEvzZFU7gLlO+ki4dFI2pczEMao7pBj2X7ncGmEWsaPgPi1cV8np+3jbGRl846JA==}
     peerDependencies:
       '@vitest/browser': ^4.0.0 || ^5.0.0
       '@vitest/browser-playwright': ^4.0.0 || ^5.0.0
-      storybook: ^11.1.1
+      storybook: ^11.1.2
       vitest: ^4.0.0 || ^5.0.0
     peerDependenciesMeta:
       '@vitest/browser':
@@ -6042,8 +6042,8 @@ packages:
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
-  storybook@11.1.1:
-    resolution: {integrity: sha512-+VqtArBOd7PExYEFR+yvqz9V1ayyMK889BlDMGpT4gOFOuuIxmg/Aq2dOVdx5sLhhcWOPM75NY+puEc38WqcXA==}
+  storybook@11.1.2:
+    resolution: {integrity: sha512-BePWfro00XNQINol4cQwCgUgUK5YlIxkKHXIV6e5HCnioBJrkygVFvKz8WGTi5RsrtDTFvV0Rm7WQygSzFMOxQ==}
     hasBin: true
     peerDependencies:
       '@types/react': ^18.0.0 || ^19.0.0
@@ -8383,15 +8383,15 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@storybook/addon-a11y@11.1.2(storybook@11.1.1(react@19.3.1))':
+  '@storybook/addon-a11y@11.1.2(storybook@11.1.2(react@19.3.1))':
     dependencies:
       axe-core: 4.14.1
-      storybook: 11.1.1(react@19.3.1)
+      storybook: 11.1.2(react@19.3.1)
 
-  '@storybook/addon-vitest@11.1.1(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12)(react@19.3.1)(storybook@11.1.1(react@19.3.1))(vitest@4.1.12)':
+  '@storybook/addon-vitest@11.1.2(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12)(react@19.3.1)(storybook@11.1.2(react@19.3.1))(vitest@4.1.12)':
     dependencies:
       '@storybook/icons': 2.2.0(react@19.3.1)
-      storybook: 11.1.1(react@19.3.1)
+      storybook: 11.1.2(react@19.3.1)
     optionalDependencies:
       '@vitest/browser': 4.1.12(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)
       '@vitest/browser-playwright': 4.1.12(playwright@1.66.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@4.1.12)
@@ -8399,9 +8399,9 @@ snapshots:
     transitivePeerDependencies:
       - react
 
-  '@storybook/builder-vite@11.1.2(storybook@11.1.1(react@19.3.1))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+  '@storybook/builder-vite@11.1.2(storybook@11.1.2(react@19.3.1))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
     dependencies:
-      storybook: 11.1.1(react@19.3.1)
+      storybook: 11.1.2(react@19.3.1)
       vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
 
   '@storybook/global@5.0.0': {}
@@ -8410,24 +8410,24 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@storybook/react-vite@11.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.1.1(react@19.3.1))(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
+  '@storybook/react-vite@11.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.1.2(react@19.3.1))(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))':
     dependencies:
-      '@storybook/builder-vite': 11.1.2(storybook@11.1.1(react@19.3.1))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
-      '@storybook/react': 11.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.1.1(react@19.3.1))(typescript@6.0.3)
+      '@storybook/builder-vite': 11.1.2(storybook@11.1.2(react@19.3.1))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+      '@storybook/react': 11.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.1.2(react@19.3.1))(typescript@6.0.3)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      storybook: 11.1.1(react@19.3.1)
+      storybook: 11.1.2(react@19.3.1)
       typescript: 6.0.3
       vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@types/react'
       - '@types/react-dom'
 
-  '@storybook/react@11.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.1.1(react@19.3.1))(typescript@6.0.3)':
+  '@storybook/react@11.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.1.2(react@19.3.1))(typescript@6.0.3)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      storybook: 11.1.1(react@19.3.1)
+      storybook: 11.1.2(react@19.3.1)
       typescript: 6.0.3
 
   '@stripe/react-stripe-js@8.0.1(@stripe/stripe-js@10.5.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
@@ -12302,7 +12302,7 @@ snapshots:
 
   std-env@4.3.0: {}
 
-  storybook@11.1.1(react@19.3.1):
+  storybook@11.1.2(react@19.3.1):
     dependencies:
       '@storybook/global': 5.0.0
       '@storybook/icons': 2.2.0(react@19.3.1)
