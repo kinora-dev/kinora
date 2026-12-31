@@ -76,7 +76,7 @@ You cannot avoid this entirely, and you should not refuse to rename things becau
 
 ## Doing this with Kinora
 
-[Kinora](https://kinora.dev) is an open source dashboard that keeps the history of your Playwright runs. It applies the rules above to every test, over its last 20 runs, and flags it as **Flaky** or **Broken** with the reason in plain words: "Passed and failed on the same commit a1b2c3d", "Needed a retry to pass in 4 runs of the last 20", or "Failing on its last 3 runs, since commit e4f5a6b".
+[Kinora](https://kinora.dev) is an open source [flaky test dashboard for Playwright](/playwright-flaky-test-dashboard) that keeps the history of your runs. It applies the rules above to every test, over its last 20 runs, and flags it as **Flaky** or **Broken** with the reason in plain words: "Passed and failed on the same commit a1b2c3d", "Needed a retry to pass in 4 runs of the last 20", or "Failing on its last 3 runs, since commit e4f5a6b".
 
 The setup is a reporter next to your current one:
 

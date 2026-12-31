@@ -87,7 +87,7 @@ export const SOLUTIONS: Solution[] = [
     ],
     faqs: [
       {
-        q: 'How do I add history to my Playwright report?',
+        q: 'How do I keep a history of Playwright test results across CI runs?',
         a: 'Playwright\'s built-in HTML report is per-run. Send your results to kinora with @kinora/reporter or the kinora CLI, and it builds a persistent history across every run automatically.',
       },
       {
@@ -109,7 +109,7 @@ export const SOLUTIONS: Solution[] = [
     slug: 'playwright-flaky-test-dashboard',
     eyebrow: 'Flaky tests',
     h1: 'A flaky test dashboard for Playwright',
-    title: 'Playwright flaky test dashboard - rank every flake | kinora',
+    title: 'Playwright flaky tests: find and rank them across runs | kinora',
     description:
       'A flaky test dashboard for Playwright: see which tests pass and fail without a code change, ranked by how often they flip, with full history and the trace one click away.',
     tldr:
