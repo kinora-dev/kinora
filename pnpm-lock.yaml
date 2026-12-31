@@ -588,11 +588,11 @@ importers:
   packages/ui:
     dependencies:
       '@fontsource-variable/hanken-grotesk':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.2
+        version: 6.0.2
       '@fontsource-variable/jetbrains-mono':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.2
+        version: 6.0.2
       '@kinora/core':
         specifier: workspace:*
         version: link:../core
@@ -1547,11 +1547,11 @@ packages:
     peerDependencies:
       vue: '>=3.3.0'
 
-  '@fontsource-variable/hanken-grotesk@5.3.1':
-    resolution: {integrity: sha512-ySeVPck2WO9F12RQchVM102SIfKWVR7mnP0cMBMO9XN2hKduqluDJkZ3mCVKRcWP9YaZj4ZZ9gKNitzGc9izFA==}
+  '@fontsource-variable/hanken-grotesk@6.0.2':
+    resolution: {integrity: sha512-+Gfh8xjP4Tn5gUDwGA10Bi/eA15Wr31ywQFbDasXr15nxsHOnLVivy6BghXwZvsNLNP+L2t4HVSi4igkV0nxdA==}
 
-  '@fontsource-variable/jetbrains-mono@5.3.1':
-    resolution: {integrity: sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg==}
+  '@fontsource-variable/jetbrains-mono@6.0.2':
+    resolution: {integrity: sha512-ZtMKYw/1Ls+hGmccjoLraPvM+sYCSMZx5A57ULC6aQJ+ppp1QWZGbas/7rz6a9FOJb6f/FvQBf3rKf/N90eWxw==}
 
   '@hono/node-server@2.2.0':
     resolution: {integrity: sha512-eRiJ2DMgLE5RPSUmU/MApJpXf5TqK3RnGdqXldPExzX/90FdXN4o92r4TDSXowMSEJ6HSNJB6XfBiuiGsqdP4g==}
@@ -7598,9 +7598,9 @@ snapshots:
       '@floating-ui/utils': 0.2.13
       vue: 3.5.48(typescript@6.0.3)
 
-  '@fontsource-variable/hanken-grotesk@5.3.1': {}
+  '@fontsource-variable/hanken-grotesk@6.0.2': {}
 
-  '@fontsource-variable/jetbrains-mono@5.3.1': {}
+  '@fontsource-variable/jetbrains-mono@6.0.2': {}
 
   '@hono/node-server@2.2.0(hono@4.13.28)':
     dependencies:
