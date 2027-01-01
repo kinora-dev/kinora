@@ -2,6 +2,9 @@ import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { login, stubMe } from './helpers'
 
+// stubMe's route.fetch() can still be in flight on a user.me refetch when the test ends.
+test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }))
+
 const resendButton = (page: Page) => page.getByRole('button', { name: 'Resend verification email' })
 
 test('mailer enabled + unverified: shows Not verified badge and resend button', async ({ page }) => {

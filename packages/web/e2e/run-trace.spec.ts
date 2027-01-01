@@ -5,6 +5,9 @@ test.beforeEach(async ({ page }) => {
   await login(page)
 })
 
+// A refetch still going through a route.fetch() handler when the test ends fails the run.
+test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }))
+
 test('shows a View trace link wired to the viewer for a traced test', async ({ page }) => {
   const { slug, runId } = await findTracedRun(page)
   await page.goto(`/projects/${slug}/runs/${runId}`)
