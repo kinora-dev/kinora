@@ -18,7 +18,7 @@
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/hanken-grotesk": "^6.0.2",
     "@fontsource-variable/jetbrains-mono": "^6.0.2",
-    "@lucide/astro": "^1.97.0",
+    "@lucide/astro": "^1.98.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.5",
     "sharp": "^0.35.6",
