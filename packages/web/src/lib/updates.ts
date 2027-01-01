@@ -17,6 +17,11 @@ export function isChunkLoadError(error: unknown): boolean {
   return error instanceof Error && CHUNK_ERROR.test(error.message)
 }
 
+// Vite's wording in __vitePreload when a dependency's stylesheet fails to load.
+function isCssPreloadError(error: unknown): boolean {
+  return error instanceof Error && error.message.startsWith('Unable to preload CSS')
+}
+
 // Network failures and missing files count as "no update": only a readable, different id does.
 export async function isNewBuild(currentBuild: string, fetcher: typeof fetch = fetch): Promise<boolean> {
   try {
@@ -72,9 +77,11 @@ export function watchForUpdates(router: Router, currentBuild: string) {
     }
   })
   // Same failure outside the router (a lazy component, a preloaded CSS file).
-  // preventDefault: we already handle it below, don't let it surface as an unhandled rejection to Sentry.
   window.addEventListener('vite:preloadError', (event) => {
-    event.preventDefault()
+    // Only a missing CSS file is safe to swallow: the module still loads. Swallowing a JS chunk
+    // failure resolves the import to undefined, and the router throws instead of reaching onError.
+    if (isCssPreloadError(event.payload))
+      event.preventDefault()
     markStale()
   })
 

@@ -46,11 +46,11 @@ describe('isNewBuild', () => {
 
 describe('watchForUpdates', () => {
   function setup(build: string) {
-    const listeners: Record<string, () => void> = {}
+    const listeners: Record<string, (event?: unknown) => void> = {}
     const storage = new Map<string, string>()
     const assign = vi.fn()
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ build }) })))
-    vi.stubGlobal('window', { addEventListener: (type: string, fn: () => void) => (listeners[type] = fn), location: { assign, reload: vi.fn() } })
+    vi.stubGlobal('window', { addEventListener: (type: string, fn: (event?: unknown) => void) => (listeners[type] = fn), location: { assign, reload: vi.fn() } })
     vi.stubGlobal('document', { visibilityState: 'visible', addEventListener: (type: string, fn: () => void) => (listeners[type] = fn) })
     vi.stubGlobal('sessionStorage', { getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => storage.set(k, v) })
     let beforeEach!: (to: RouteLocationNormalized, from: RouteLocationNormalized) => unknown
@@ -101,5 +101,16 @@ describe('watchForUpdates', () => {
     expect(assign).toHaveBeenCalledWith('/runs')
     fail(new Error('boom'), '/other')
     expect(assign).toHaveBeenCalledOnce()
+  })
+  it('lets a missing JS chunk reach the router, but swallows a missing stylesheet', () => {
+    const { listeners } = setup('current')
+    const preloadError = (message: string) => {
+      const event = { payload: new Error(message), preventDefault: vi.fn() }
+      listeners['vite:preloadError']!(event)
+      return event.preventDefault
+    }
+    expect(preloadError('Failed to fetch dynamically imported module: /assets/SignupPage-abc.js')).not.toHaveBeenCalled()
+    expect(preloadError('Unable to preload CSS for /assets/SignupPage-abc.css')).toHaveBeenCalledOnce()
+    expect(toast).toHaveBeenCalledOnce()
   })
 })

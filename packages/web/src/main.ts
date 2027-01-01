@@ -4,7 +4,7 @@ import App from './App.vue'
 import { initAnalytics } from './lib/analytics'
 import { env } from './lib/env'
 import { envelopeUrl } from './lib/sentry'
-import { watchForUpdates } from './lib/updates'
+import { isChunkLoadError, watchForUpdates } from './lib/updates'
 import { router } from './router'
 import './style.css'
 
@@ -21,6 +21,8 @@ if (import.meta.env.PROD && import.meta.env.VITE_KINORA_CLOUD === 'true' && env.
     release: __KINORA_RELEASE__,
     integrations: [Sentry.browserTracingIntegration({ router })],
     tracesSampleRate: 0.1,
+    // A chunk gone after a deploy is handled by watchForUpdates (full load of the target page).
+    beforeSend: (event, hint) => isChunkLoadError(hint.originalException) ? null : event,
     // sendDefaultPii was removed in Sentry v11; dataCollection now defaults to collecting everything, so opt back into the v10 restrictive posture explicitly.
     dataCollection: {
       userInfo: false,
