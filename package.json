@@ -26,7 +26,7 @@
     "vendor:playwright-trace:check": "node scripts/vendor-playwright-trace-viewer.mjs --check"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^10.0.0",
+    "@antfu/eslint-config": "^11.0.0",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
     "typescript": "~6.0.3"
