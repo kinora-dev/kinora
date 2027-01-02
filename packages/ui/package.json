@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^6.0.2",
-    "@fontsource-variable/jetbrains-mono": "^6.0.2",
+    "@fontsource-variable/jetbrains-mono": "^6.0.3",
     "@kinora/core": "workspace:*",
     "@lucide/vue": "^1.98.0",
     "@tanstack/vue-table": "^9.3.8",

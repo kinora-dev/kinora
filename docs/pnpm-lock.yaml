@@ -192,8 +192,8 @@ importers:
         specifier: ^6.0.2
         version: 6.0.2
       '@fontsource-variable/jetbrains-mono':
-        specifier: ^6.0.2
-        version: 6.0.2
+        specifier: ^6.0.3
+        version: 6.0.3
       '@lucide/astro':
         specifier: ^1.98.0
         version: 1.98.0(astro@7.5.8(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -476,8 +476,8 @@ packages:
   '@fontsource-variable/hanken-grotesk@6.0.2':
     resolution: {integrity: sha512-+Gfh8xjP4Tn5gUDwGA10Bi/eA15Wr31ywQFbDasXr15nxsHOnLVivy6BghXwZvsNLNP+L2t4HVSi4igkV0nxdA==}
 
-  '@fontsource-variable/jetbrains-mono@6.0.2':
-    resolution: {integrity: sha512-ZtMKYw/1Ls+hGmccjoLraPvM+sYCSMZx5A57ULC6aQJ+ppp1QWZGbas/7rz6a9FOJb6f/FvQBf3rKf/N90eWxw==}
+  '@fontsource-variable/jetbrains-mono@6.0.3':
+    resolution: {integrity: sha512-XZiuWH+HXF2s0GmKXoNvMbKD7bMDPa027GpRsRdb6oly4OrgXtQ8lx0D0vXd8JGXi6jEZwIUTDYZsYE142bIkQ==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2386,7 +2386,7 @@ snapshots:
 
   '@fontsource-variable/hanken-grotesk@6.0.2': {}
 
-  '@fontsource-variable/jetbrains-mono@6.0.2': {}
+  '@fontsource-variable/jetbrains-mono@6.0.3': {}
 
   '@img/colour@1.1.0': {}
 
