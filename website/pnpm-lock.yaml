@@ -201,7 +201,7 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       astro:
-        specifier: ^7.5.7
+        specifier: ^7.5.8
         version: 7.5.8(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
       sharp:
         specifier: ^0.35.6
